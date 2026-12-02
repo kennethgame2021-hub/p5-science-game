@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小五科學科學習遊戲（第二段考）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;background:linear-gradient(170deg,#d0ecff,#e8dcff 60%,#ffe4f0);color:#33365e;min-height:100vh}
+#app{max-width:900px;margin:0 auto;padding:14px 14px 60px}
+.screen{display:none;animation:fade .25s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.tb-btn{background:#fff;border:2px solid #d8ccff;border-radius:14px;padding:8px 14px;font-size:.95rem;cursor:pointer;color:#33365e;font-family:inherit;font-weight:700}
+.tb-btn:hover{background:#f1ebff}
+.tb-title{font-size:1rem;font-weight:800;text-align:center;flex:1}
+.scoreline{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.score{background:#fff;border-radius:14px;padding:8px 18px;font-weight:800;border:2px solid #d8ccff}
+.score.p0{border-color:#4d96ff}
+.score.p1{border-color:#ff8fab}
+.hero{background:linear-gradient(120deg,#06d6a0,#00b4d8);color:#fff;border-radius:24px;padding:26px 22px;margin-bottom:18px;box-shadow:0 8px 24px rgba(6,214,160,.25)}
+.hero h1{font-size:1.8rem;margin-bottom:6px}
+.hero p{opacity:.93;font-size:1rem;line-height:1.7}
+.modes{display:flex;gap:12px;margin:14px 0}
+.mode-btn{flex:1;background:#fff;border:3px solid #d8ccff;border-radius:18px;padding:16px;text-align:center;font-size:1.2rem;font-weight:800;cursor:pointer;font-family:inherit}
+.mode-btn.sel{border-color:#06d6a0;background:#e9fbf7;box-shadow:0 4px 12px rgba(6,214,160,.2)}
+.mode-btn small{display:block;font-size:.8rem;color:#7a7fae;font-weight:600;margin-top:4px}
+.name-row{display:flex;gap:12px;margin-bottom:14px}
+.name-box{flex:1}
+.name-box label{font-weight:700;font-size:.9rem;display:block;margin-bottom:4px}
+.name-box input{width:100%;padding:10px;border:2px solid #d8ccff;border-radius:12px;font-size:1.05rem;font-family:inherit;background:#fff}
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.unit-card{background:#fff;border-radius:22px;padding:18px;cursor:pointer;border:3px solid transparent;box-shadow:0 6px 18px rgba(90,90,160,.12);transition:.15s}
+.unit-card:hover{transform:translateY(-3px)}
+.unit-card .u-num{font-size:.85rem;font-weight:800;color:#fff;display:inline-block;padding:3px 12px;border-radius:999px;margin-bottom:8px}
+.unit-card h3{font-size:1.22rem;margin-bottom:4px}
+.unit-card .u-tag{color:#7a7fae;font-size:.88rem;margin-bottom:12px;line-height:1.5}
+.ustars{font-size:1.25rem;letter-spacing:3px}
+.ustars .off{color:#e3e0f5}
+.uc1{border-color:#ffd1de}.uc1 .u-num{background:#ff8fab}
+.uc2{border-color:#b8f0e4}.uc2 .u-num{background:#06d6a0}
+.uc3{border-color:#ffe3a8}.uc3 .u-num{background:#ffb703}
+.uc4{border-color:#c3ddff}.uc4 .u-num{background:#4d96ff}
+.uc5{border-color:#dcc9ff}.uc5 .u-num{background:#9b5de5}
+.uc6{border-color:#b5e6f0}.uc6 .u-num{background:#00b4d8}
+.ucm{border-color:#e3ccff}.ucm .u-num{background:#845ef7}
+.btn{display:inline-block;border:none;border-radius:16px;padding:14px 26px;font-size:1.12rem;font-weight:800;cursor:pointer;color:#fff;font-family:inherit;transition:.15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-primary{background:linear-gradient(120deg,#06d6a0,#00b4d8)}
+.btn-gold{background:linear-gradient(120deg,#ffb703,#ff8c42)}
+.btn-ghost{background:#fff;color:#33365e;border:2px solid #d8ccff}
+.btn-green{background:#06d6a0}
+.btn-red{background:#ef476f}
+.btn:disabled{opacity:.6;cursor:default;transform:none}
+.card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 6px 18px rgba(90,90,160,.12);margin-bottom:14px}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.qcount{font-weight:800;color:#7a7fae;font-size:1rem}
+.qtags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.78rem;font-weight:800;padding:4px 12px;border-radius:999px;background:#f1ebff;color:#6c5ce7}
+.tag.t2{background:#fff3d6;color:#b07d00}
+.tag.t3{background:#e9fbf7;color:#0b7d6f}
+.qtext{font-size:1.32rem;line-height:1.75;font-weight:700;margin:6px 0 16px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:3px solid #ddd6ff;border-radius:16px;padding:13px 16px;margin:9px 0;font-size:1.12rem;cursor:pointer;font-family:inherit;color:#33365e;transition:.12s}
+.opt:hover{border-color:#06d6a0;transform:translateY(-1px)}
+.opt .ltag{background:#eeeaff;color:#6c5ce7;font-weight:900;min-width:34px;text-align:center;border-radius:10px;padding:4px 0;font-size:1rem;flex-shrink:0}
+.opt.correct{border-color:#06d6a0;background:#e9fbf7}
+.opt.correct .ltag{background:#06d6a0;color:#fff}
+.opt.wrong{border-color:#ef476f;background:#ffe9ef}
+.opt.wrong .ltag{background:#ef476f;color:#fff}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:16px;border-radius:16px;padding:14px 16px;font-size:1.03rem;line-height:1.75;font-weight:600}
+.fb.show{display:block;animation:fade .2s}
+.fb.ok{background:#e9fbf7;border:2px solid #06d6a0;color:#0b6e62}
+.fb.bad{background:#ffe9ef;border:2px solid #ef476f;color:#a0244a}
+.fb .fb-title{font-weight:900;font-size:1.15rem;margin-bottom:4px}
+.next-row{margin-top:14px;text-align:right}
+.blank{display:inline-block;min-width:110px;text-align:center;border-bottom:3px solid #06d6a0;font-weight:900;color:#06d6a0;margin:0 4px}
+.heart{color:#ef476f;font-size:1.25rem}
+.turnbar{background:#fff;border-radius:16px;padding:10px 16px;margin-bottom:12px;font-weight:900;font-size:1.1rem;display:flex;justify-content:space-between;align-items:center;border:3px solid #d8ccff}
+.turnbar.p0{border-color:#4d96ff;background:#e8f2ff}
+.turnbar.p1{border-color:#ff8fab;background:#fff0f4}
+.round-banner{background:#06d6a0;color:#fff;border-radius:16px;padding:12px 18px;font-weight:900;font-size:1.15rem;margin-bottom:12px;text-align:center}
+.flash{min-height:230px;display:flex;flex-direction:column;justify-content:center}
+.flash .f-t{font-size:1.45rem;font-weight:900;margin-bottom:10px}
+.flash .f-d{font-size:1.13rem;line-height:1.9}
+.fnav{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.fnav .fcount{font-weight:800;color:#7a7fae}
+.mcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcol-title{font-weight:800;margin-bottom:8px;color:#7a7fae;font-size:.95rem;text-align:center}
+.mitem{border:3px solid #ddd6ff;background:#fff;border-radius:16px;padding:12px 10px;text-align:center;font-size:1rem;font-weight:700;cursor:pointer;line-height:1.5;margin:6px 0;font-family:inherit;color:#33365e;transition:.12s}
+.mitem:hover{border-color:#06d6a0}
+.mitem.sel{border-color:#ff8c42;background:#fff3d6}
+.mitem.done{border-color:#06d6a0;background:#e9fbf7;cursor:default}
+.mitem.shake{animation:shake .4s}
+.oitem{border:3px solid #ddd6ff;background:#fff;border-radius:16px;padding:14px;font-size:1.1rem;font-weight:700;cursor:pointer;margin:9px 0;text-align:center;font-family:inherit;color:#33365e}
+.oitem.done{border-color:#06d6a0;background:#e9fbf7;cursor:default}
+.oitem .num{display:inline-block;background:#06d6a0;color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;margin-right:8px;font-weight:900}
+.oitem.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.result-hero{text-align:center;padding:26px 16px}
+.bigscore{font-size:3.2rem;font-weight:900;margin:6px 0}
+.rstars{font-size:2.6rem;letter-spacing:8px;margin:14px 0}
+.rstars .got{color:#ffb703}
+.rstars .no{color:#e3e0f5}
+.rmsg{font-size:1.25rem;font-weight:800;margin:8px 0}
+.rsub{color:#7a7fae;font-weight:700;line-height:1.7}
+.rbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.star-table{width:100%;border-collapse:collapse}
+.star-table th,.star-table td{border-bottom:2px solid #eeeaff;padding:12px;text-align:center;font-size:1rem}
+.star-table th{color:#7a7fae}
+.star-table .ttl{font-weight:900;font-size:1.1rem}
+.reward{background:#fff7e0;border:2px solid #ffd76b;border-radius:16px;padding:12px 16px;margin-top:14px;line-height:1.9;font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(40,40,80,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.obox{background:#fff;border-radius:24px;padding:26px;text-align:center;max-width:420px;width:100%}
+.obox h2{margin-bottom:8px}
+.obox p{color:#7a7fae;font-weight:700;margin-bottom:16px;line-height:1.7}
+.conf{position:fixed;top:-20px;z-index:200;border-radius:3px;animation-name:fall;animation-timing-function:linear;animation-fill-mode:forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+.hint{background:#f1ebff;border-radius:14px;padding:10px 14px;color:#6c5ce7;font-weight:700;margin-top:10px;font-size:.95rem;line-height:1.6}
+.footer-note{margin-top:20px;color:#7a7fae;font-size:.88rem;line-height:1.8;text-align:center}
+.small-btn{background:none;border:none;color:#7a7fae;text-decoration:underline;cursor:pointer;font-family:inherit;font-size:.9rem}
+.hidden{display:none!important}
+.sec-title{font-size:1.35rem;font-weight:900;margin:22px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.paper-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.paper-card{background:#fff;border-radius:22px;padding:18px;border:3px solid #d8ccff;box-shadow:0 6px 18px rgba(90,90,160,.12);cursor:pointer;transition:.15s}
+.paper-card:hover{transform:translateY(-3px)}
+.paper-card.pa{border-color:#b5e6f0}
+.paper-card.pb{border-color:#ffe3a8}
+.paper-card h3{font-size:1.18rem;margin:6px 0}
+.paper-card .p-tag{display:inline-block;font-size:.8rem;font-weight:800;color:#fff;background:#00b4d8;padding:3px 10px;border-radius:999px}
+.paper-card.pb .p-tag{background:#ffb703}
+.paper-card .p-meta{color:#7a7fae;font-size:.9rem;line-height:1.6;margin:6px 0 10px;font-weight:700}
+.paper-card .p-stars{font-size:1.25rem;letter-spacing:3px}
+.name-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:#f1ebff;border:2px solid #ddd6ff;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:.82rem;font-weight:700;color:#6c5ce7;cursor:pointer}
+.chip:hover{background:#e9e2ff}
+.exam-progress{background:#fff;border:2px solid #d8ccff;border-radius:14px;padding:8px 14px;font-weight:800;color:#7a7fae;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92rem}
+.exam-progress .ep-marks{color:#ff8c42}
+.sec-table{width:100%;border-collapse:collapse;margin:10px 0}
+.sec-table td{border-bottom:2px solid #eeeaff;padding:9px 6px;font-size:.95rem}
+.sec-table td:last-child{text-align:right;font-weight:900;color:#ff8c42}
+.hintline{background:#fff7e0;border:2px solid #ffd76b;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700;line-height:1.7;color:#8a6500;font-size:.95rem}
+.bank{display:flex;flex-wrap:wrap;gap:8px;background:#f8f5ff;border-radius:16px;padding:12px;margin:10px 0 16px;position:sticky;top:6px;z-index:5;border:2px solid #e2d9ff;box-shadow:0 6px 14px rgba(90,90,160,.14)}
+.wb-chip{background:#fff;border:3px solid #ddd6ff;border-radius:12px;padding:8px 14px;font-family:inherit;font-size:1.05rem;font-weight:800;color:#33365e;cursor:pointer}
+.wb-chip.sel{border-color:#ff8c42;background:#fff3d6;transform:translateY(-2px)}
+.wb-chip.used{opacity:.3;text-decoration:line-through;cursor:default}
+.wb-item{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;padding:10px 0;border-bottom:2px dashed #eeeaff;font-size:1.08rem;font-weight:700;line-height:1.8}
+.wb-num{color:#7a7fae;font-weight:900;min-width:22px}
+.wb-blank{display:inline-block;min-width:92px;padding:1px 10px;border-bottom:3px solid #06d6a0;color:#06d6a0;font-weight:900;cursor:pointer;text-align:center}
+.wb-blank.filled{background:#e9fbf7;border-radius:8px 8px 0 0}
+.wb-blank.ok{border-color:#06d6a0;background:#e9fbf7;color:#0b7d6f}
+.wb-blank.no{border-color:#ef476f;background:#ffe9ef;color:#a0244a}
+.wb-ans{font-size:.86rem;color:#a0244a;font-weight:800;display:block}
+.mgroup{background:#fff;border-radius:18px;padding:14px;margin:12px 0;border:2px solid #eeeaff}
+.mgroup h4{font-size:1rem;margin-bottom:10px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcell{border:3px solid #ddd6ff;background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left;font-family:inherit;font-size:1rem;font-weight:700;color:#33365e;cursor:pointer;line-height:1.5;width:100%}
+.mcell.sel{border-color:#ff8c42;background:#fff3d6}
+.mcell.ok{border-color:#06d6a0;background:#e9fbf7}
+.mcell.no{border-color:#ef476f;background:#ffe9ef}
+.mcell .pair{float:right;font-weight:900;color:#6c5ce7}
+.catwrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.catbox{border:3px dashed #b8f0e4;border-radius:16px;padding:10px;min-height:90px;background:#f7fffc}
+.catbox h4{font-size:.92rem;color:#0b7d6f;margin-bottom:8px;text-align:center}
+.cat-items{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.citem{background:#fff;border:3px solid #ddd6ff;border-radius:12px;padding:7px 10px;font-family:inherit;font-size:.95rem;font-weight:800;color:#33365e;cursor:pointer}
+.citem.sel{border-color:#ff8c42;background:#fff3d6}
+.citem.ok{border-color:#06d6a0;background:#e9fbf7}
+.citem.no{border-color:#ef476f;background:#ffe9ef}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.vennzones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.vzone{border:3px dashed #dcc9ff;border-radius:16px;padding:10px;min-height:110px;background:#fcfaff}
+.vzone h4{font-size:.9rem;text-align:center;color:#6c5ce7;margin-bottom:8px}
+.vchip{display:block;width:100%;background:#fff;border:2px solid #ddd6ff;border-radius:10px;padding:7px 8px;font-family:inherit;font-size:.88rem;font-weight:700;color:#33365e;cursor:pointer;margin:6px 0;text-align:left}
+.vchip.sel{border-color:#ff8c42;background:#fff3d6}
+.vchip.ok{border-color:#06d6a0;background:#e9fbf7}
+.vchip.no{border-color:#ef476f;background:#ffe9ef}
+.exam-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.wrong-item{background:#fff7f9;border:2px solid #ffd1de;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:.95rem;line-height:1.7}
+.wrong-item b{color:#a0244a}
+.old-details{margin-top:22px;background:#fff;border-radius:18px;padding:14px;border:2px solid #e2d9ff;box-shadow:0 6px 18px rgba(90,90,160,.08)}
+.old-details summary{cursor:pointer;font-weight:900;color:#6c5ce7;font-size:1.02rem;line-height:1.6}
+.old-details .sec-title{margin-top:16px}
+.paper-card.pc{border-color:#dcc9ff}
+.paper-card.pc .p-tag{background:#9b5de5}
+.paper-card.pd{border-color:#ffd1de}
+.paper-card.pd .p-tag{background:#ff8fab}
+.order-seq{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;background:#f8f5ff;border:2px dashed #dcc9ff;border-radius:14px;padding:10px;margin:10px 0}
+.ord-chip{background:#fff;border:3px solid #ddd6ff;border-radius:12px;padding:8px 12px;font-family:inherit;font-size:.98rem;font-weight:800;color:#33365e;cursor:pointer;line-height:1.5}
+.ord-chip.sel{border-color:#ff8c42;background:#fff3d6}
+.ord-chip.ok{border-color:#06d6a0;background:#e9fbf7}
+.ord-chip.no{border-color:#ef476f;background:#ffe9ef}
+.ord-num{display:inline-block;background:#6c5ce7;color:#fff;border-radius:999px;padding:0 8px;margin-right:6px;font-size:.8rem}
+.ord-pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.passage{background:#fbf9ff;border:2px solid #e2d9ff;border-radius:16px;padding:12px 14px;margin:10px 0;line-height:2;font-size:1.03rem;max-height:340px;overflow:auto}
+.passage summary{cursor:pointer;font-weight:900;color:#6c5ce7;margin-bottom:6px}
+.passage .p-body{white-space:pre-wrap;font-weight:600;color:#33365e}
+.chk{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:3px solid #ddd6ff;border-radius:16px;padding:12px 14px;margin:8px 0;font-size:1.05rem;cursor:pointer;font-family:inherit;color:#33365e;line-height:1.6}
+.chk .box{width:26px;height:26px;border:3px solid #b9a8ff;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.chk.sel{border-color:#ff8c42;background:#fff3d6}
+.chk.sel .box{background:#ff8c42;border-color:#ff8c42}
+.chk.ok{border-color:#06d6a0;background:#e9fbf7}
+.chk.ok .box{background:#06d6a0;border-color:#06d6a0}
+.chk.no{border-color:#ef476f;background:#ffe9ef}
+.chk.no .box{background:#ef476f;border-color:#ef476f}
+.sent-pool{display:flex;flex-wrap:wrap;gap:8px;background:#f8f5ff;border:2px dashed #dcc9ff;border-radius:14px;padding:10px;margin:10px 0}
+.sent-chip{background:#fff;border:3px solid #ddd6ff;border-radius:12px;padding:8px 12px;font-family:inherit;font-size:1.02rem;font-weight:800;color:#33365e;cursor:pointer}
+.sent-chip.sel{border-color:#ff8c42;background:#fff3d6}
+.sent-chip.used{opacity:.35;cursor:default}
+.sent-seq{display:flex;flex-wrap:wrap;gap:6px;min-height:54px;background:#f7fffc;border:2px dashed #b8f0e4;border-radius:14px;padding:10px;margin:10px 0;font-size:1.08rem;font-weight:800;line-height:2}
+.sent-seq .sent-chip{background:#e9fbf7;border-color:#06d6a0}
+.punc-bank{display:flex;flex-wrap:wrap;gap:8px;background:#f8f5ff;border:2px solid #e2d9ff;border-radius:14px;padding:10px;margin:10px 0;position:sticky;top:6px;z-index:5}
+.punc-chip{background:#fff;border:3px solid #ddd6ff;border-radius:10px;padding:8px 14px;font-family:inherit;font-size:1.15rem;font-weight:900;color:#33365e;cursor:pointer}
+.punc-chip.sel{border-color:#ff8c42;background:#fff3d6}
+.punc-text{font-size:1.15rem;line-height:2.4;font-weight:700;letter-spacing:1px}
+.punc-blank{display:inline-block;min-width:30px;padding:0 4px;border-bottom:3px solid #06d6a0;text-align:center;color:#06d6a0;font-weight:900;cursor:pointer}
+.punc-blank.filled{background:#e9fbf7;border-radius:6px 6px 0 0}
+.punc-blank.ok{border-color:#06d6a0;background:#e9fbf7;color:#0b7d6f}
+.punc-blank.no{border-color:#ef476f;background:#ffe9ef;color:#a0244a}
+.punc-ans{font-size:.9rem;color:#a0244a;font-weight:900;margin-left:4px}
+.analysis-card{background:linear-gradient(120deg,#e8f6ff,#f3ecff);border:3px solid #b8d8ff}
+.analysis-card h2{margin-bottom:8px}
+.analysis-card p{color:#5a5f8a;font-weight:700;line-height:1.7;margin-bottom:12px}
+.tips{margin:10px 0 0 22px;line-height:1.9;font-weight:700;color:#33365e}
+.tbl{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;border-radius:14px;overflow:hidden}
+.tbl th,.tbl td{border-bottom:2px solid #eeeaff;padding:10px 8px;font-size:.95rem;text-align:left;vertical-align:top}
+.tbl th{background:#f1ebff;color:#6c5ce7;font-weight:900}
+.tbl tr:last-child td{border-bottom:none}
+.scene-card{background:linear-gradient(180deg,#fff8e8,#fff);border:3px solid #ffe0a3;border-radius:18px;padding:14px;margin:10px 0 16px;text-align:center}
+.scene-title{font-weight:900;color:#8a6500;line-height:1.6;margin-bottom:8px}
+.scene-people{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:8px 0}
+.sp{font-size:.85rem;font-weight:800;color:#5a5f8a}
+.sp .face{font-size:2.7rem;line-height:1.2}
+.scene-bubble{display:inline-block;background:#fff;border:3px solid #ffd1de;border-radius:16px;padding:8px 14px;font-weight:800;color:#a0244a;margin-top:4px;line-height:1.6}
+.exam-table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;border-radius:14px;overflow:hidden}
+.exam-table th,.exam-table td{border:2px solid #e2d9ff;padding:10px;font-size:1rem;text-align:left;vertical-align:middle}
+.exam-table th{background:#f1ebff;color:#6c5ce7;font-weight:900}
+.exam-table td:first-child{font-weight:800}
+.tb-blank{display:inline-block;min-width:140px;padding:2px 10px;border-bottom:3px solid #06d6a0;color:#06d6a0;font-weight:900;cursor:pointer}
+.tb-blank.filled{background:#e9fbf7;border-radius:8px 8px 0 0}
+.tb-blank.ok{border-color:#06d6a0;background:#e9fbf7;color:#0b7d6f}
+.tb-blank.no{border-color:#ef476f;background:#ffe9ef;color:#a0244a}
+.tb-letter{display:inline-block;background:#6c5ce7;color:#fff;border-radius:8px;padding:1px 7px;font-size:.8rem;font-weight:900;margin-right:6px}
+@media(max-width:620px){.vennzones{grid-template-columns:1fr}.mgrid,.catwrap{gap:8px}.mcell,.citem{font-size:.92rem;padding:8px}.vchip{font-size:.92rem}.hero h1{font-size:1.45rem}.qtext{font-size:1.15rem}.passage{max-height:280px}.punc-text{font-size:1.05rem}.tbl th,.tbl td{font-size:.85rem;padding:8px 5px}.exam-table th,.exam-table td{font-size:.9rem;padding:7px 6px}.tb-blank{min-width:96px}}
+</style>
+</head>
+<body>
+<div id="lockScreen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#06d6a0,#0077b6);display:flex;align-items:center;justify-content:center;z-index:9999">
+  <div style="background:#fff;border-radius:24px;padding:40px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:360px;width:90%">
+    <div style="font-size:3rem;margin-bottom:10px">🔒</div>
+    <h2 style="margin-bottom:8px;color:#33365e">請輸入密碼</h2>
+    <p style="color:#7a7fae;margin-bottom:20px;font-size:.9rem">請向家長索取密碼</p>
+    <input type="password" id="pwdInput" placeholder="密碼" style="width:100%;padding:14px;border:3px solid #ddd6ff;border-radius:14px;font-size:1.2rem;text-align:center;font-family:inherit;margin-bottom:14px;box-sizing:border-box">
+    <div id="pwdErr" style="color:#ef476f;font-weight:700;margin-bottom:10px;display:none">密碼不正確，請再試一次</div>
+    <button id="pwdBtn" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(120deg,#9b5de5,#ff8fab);color:#fff;font-size:1.1rem;font-weight:800;cursor:pointer;font-family:inherit">確認</button>
+  </div>
+</div>
+<div id="app" style="display:none">
+<div class="topbar">
+  <button class="tb-btn" id="backBtn" onclick="goHome()">&#8592; 主頁</button>
+  <div class="tb-title" id="tbTitle">小五科學科 · 第二段考</div>
+  <button class="tb-btn" id="soundBtn" onclick="toggleSound()">聲音：開</button>
+</div>
+<div id="scoreline" class="scoreline"></div>
+
+<div id="screen-home" class="screen">
+  <div class="hero">
+    <h1>小五科學科學習遊戲</h1>
+    <p>第二段考溫習 &#9733; 微生物、環境與可持續發展、科技創造未來<br>全部答案點選作答，毋須打字；另附預測模擬卷及家長分析。</p>
+  </div>
+  <div class="card">
+    <div class="modes">
+      <div class="mode-btn" id="modeSingle" onclick="setMode('single')">單人模式<small>自己挑戰，收集星星</small></div>
+      <div class="mode-btn" id="modeTwo" onclick="setMode('two')">親子對戰<small>家長與孩子輪流出戰</small></div>
+    </div>
+    <div class="name-row" id="nameRow">
+      <div class="name-box"><label>玩家一（家長）</label><input id="name1" value="爸爸" oninput="saveNames()"><div class="name-chips"><button class="chip" onclick="quickName(1,'爸爸')">爸爸</button><button class="chip" onclick="quickName(1,'媽媽')">媽媽</button></div></div>
+      <div class="name-box"><label>玩家二（孩子）</label><input id="name2" value="孩子" oninput="saveNames()"><div class="name-chips"><button class="chip" onclick="quickName(2,'孩子')">孩子</button><button class="chip" onclick="quickName(2,'姐姐')">姐姐</button><button class="chip" onclick="quickName(2,'妹妹')">妹妹</button><button class="chip" onclick="quickName(2,'哥哥')">哥哥</button><button class="chip" onclick="quickName(2,'弟弟')">弟弟</button></div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-weight:800">星星總數：<span id="totalStars" style="color:#ff8c42;font-size:1.3rem">0</span> / <span id="maxStars">9</span></span>
+      <button class="btn btn-gold" style="padding:10px 18px;font-size:1rem" onclick="showStars()">星星總成績表</button>
+      <button class="small-btn" onclick="resetAll()">重設全部進度</button>
+    </div>
+  </div>
+  <h2 class="sec-title">第二段考準備 <span class="tag t3">第5–7課 + 小測</span></h2>
+  <div class="unit-grid" id="newUnitGrid"></div>
+  <h2 class="sec-title">第二段考預測模擬卷 <span class="tag t3">80分 · 9節</span></h2>
+  <div class="paper-grid" id="newPaperGrid"></div>
+  <div class="card analysis-card">
+    <h2>第二段考分析與攻略</h2>
+    <p>從第一段考的 9 節題型，推理第二段考（第5–7課）的出題方向，附每節答題技巧。</p>
+    <button class="btn btn-gold" onclick="showAnalysis()">查看分析與答題技巧</button>
+  </div>
+  <div class="footer-note">玩法：先看「溫習小錦囊」，再答題。答錯時會顯示解說，溫故知新！<br>每完成一單元獲 1 顆星；小測和模擬卷按分數換星。<br>全部答案點選作答，小朋友不用輸入中文。</div>
+</div>
+
+<div id="screen-review" class="screen">
+  <div class="round-banner">溫習小錦囊（先讀一讀，再出戰！）</div>
+  <div class="card flash" id="flashCard"></div>
+  <div class="fnav">
+    <button class="btn btn-ghost" onclick="revNav(-1)">上一張</button>
+    <span class="fcount" id="revCount">1 / 1</span>
+    <button class="btn btn-ghost" onclick="revNav(1)">下一張</button>
+  </div>
+  <div class="next-row"><button class="btn btn-primary" onclick="startRounds()">開始答題！</button></div>
+</div>
+
+<div id="screen-quiz" class="screen"></div>
+<div id="screen-match" class="screen"></div>
+<div id="screen-order" class="screen"></div>
+<div id="screen-exam" class="screen"></div>
+
+<div id="screen-exam-result" class="screen">
+  <div class="card result-hero" id="examResultBox"></div>
+</div>
+
+<div id="screen-result" class="screen">
+  <div class="card result-hero" id="resultBox"></div>
+</div>
+
+<div id="screen-stars" class="screen">
+  <div class="card">
+    <h2 style="margin-bottom:14px">星星總成績表</h2>
+    <table class="star-table" id="starTable"></table>
+    <div class="reward" id="rewardBox"></div>
+    <div class="next-row"><button class="btn btn-primary" onclick="goHome()">返回主頁</button></div>
+  </div>
+</div>
+
+<div id="screen-analysis" class="screen"></div>
+</div>
+
+<script>
+function MC(q,o,a,e){return{type:'mc',q:q,opts:o,ans:a,explain:e}}
+function TF(q,a,e){return{type:'tf',q:q,ans:a,explain:e}}
+function MU(q,o,a,e){return{type:'multi',q:q,opts:o,ans:a,explain:e}}
+var UNIT_KEYS=['u5','u6','u7'];
+var DATA={
+u5:{
+id:'u5',num:'第5課',title:'顯微鏡下的微生物',tag:'微生物類型、作用、抗生素',cls:'uc2',
+review:[
+{t:'微生物與觀察',d:'微生物幾乎無處不在，體型十分細小，要用顯微鏡才能觀察到。常見的微生物包括病毒、細菌、真菌和藻類。'},
+{t:'四類微生物的特徵',d:'病毒：最細小，必須依靠其他生物才能繁殖。細菌：比病毒大，有不同形狀，包括桿狀、弧狀、球狀和螺旋狀。真菌：一般比細菌大，由很幼的菌絲組成，包括酵母和霉菌。藻類：一般比真菌大，大部分浮游於淡水或海洋中。'},
+{t:'微生物在大自然和人類生活中的作用',d:'藻類能自行製造食物，是水生食物鏈的生產者，為其他成員提供能量。真菌和細菌是分解者，分解死去的動植物和排泄物，促進養分循環。人類利用酵母製作麵包（發酵產生二氧化碳，令麵糰膨脹鬆軟）和釀酒；利用細菌和真菌把廚餘分解成堆肥，並在污水處理廠分解污染物。'},
+{t:'微生物與健康',d:'益生菌（例如雙歧桿菌）有助維持人體健康；肺炎球菌、水痘帶狀疱疹病毒、毛癬菌等會引起疾病。抗生素是治療細菌感染的有效藥物，需由醫生處方，病人必須完成整個療程；抗生素不能殺死病毒。不當或長期使用抗生素會令細菌出現耐藥性，增加治療時間和死亡風險，社區亦可能爆發較難治癒的傳染病。'}
+],
+questions:[
+MC('微生物的體型十分細小，要用甚麼工具才能觀察到？',['顯微鏡','放大鏡','望遠鏡','温度計'],0,'微生物要用顯微鏡才能觀察到。'),
+MC('以下哪一項不是常見的微生物類別？',['抗生素','病毒','細菌','真菌'],0,'常見微生物包括病毒、細菌、真菌和藻類；抗生素是藥物。'),
+MC('哪一類微生物最細小，必須依靠其他生物才能繁殖？',['病毒','細菌','真菌','藻類'],0,'病毒是最細小的微生物，必須依靠其他生物才能繁殖。'),
+MC('哪一類微生物有不同形狀，包括桿狀、弧狀、球狀和螺旋狀？',['細菌','病毒','真菌','藻類'],0,'細菌有桿狀、弧狀、球狀和螺旋狀等不同形狀。'),
+MC('哪一類微生物由很幼的菌絲組成，包括酵母和霉菌？',['真菌','細菌','病毒','藻類'],0,'真菌由菌絲組成，包括酵母和霉菌。'),
+MC('哪一類微生物大部分浮游於淡水或海洋中，能自行製造食物？',['藻類','病毒','細菌','真菌'],0,'藻類能自行製造食物，是水生食物鏈的生產者。'),
+MC('哪一類微生物是水生食物鏈的生產者？',['藻類','病毒','細菌','真菌'],0,'藻類能自行製造食物，為食物鏈其他成員提供能量。'),
+MC('真菌和細菌在大自然中主要扮演甚麼角色？',['分解者','生產者','消費者','捕食者'],0,'真菌和細菌是分解者，促進養分循環。'),
+MC('製作麵包時加入酵母有甚麼作用？',['發酵產生二氧化碳，令麵糰膨脹鬆軟','令麵糰變成水','殺死所有細菌','令麵包變硬'],0,'酵母發酵產生二氧化碳，令麵糰膨脹鬆軟。'),
+MC('以下哪一項是人類利用微生物的例子？',['用細菌和真菌分解廚餘製成堆肥','用石頭製造麵包','用陽光殺死所有微生物','用鐵鏽製作抗生素'],0,'人類利用細菌和真菌分解廚餘成堆肥，也會用微生物處理污水。'),
+MC('以下哪一項是微生物對人類的壞處？',['令食物腐壞和引起疾病','幫助植物生長','分解死去的生物','製作麵包'],0,'微生物會令食物腐壞、令東西發霉，也會引起疾病。'),
+MC('以下哪一種微生物對人體有益？',['雙歧桿菌','肺炎球菌','水痘帶狀疱疹病毒','毛癬菌'],0,'雙歧桿菌是益生菌，有助維持腸道健康。'),
+MC('肺炎球菌屬於哪一類微生物？',['細菌','病毒','真菌','藻類'],0,'肺炎球菌是細菌，常見於鼻或咽喉，會引起疾病。'),
+MC('水痘帶狀疱疹病毒屬於哪一類微生物？',['病毒','細菌','真菌','藻類'],0,'水痘帶狀疱疹病毒是病毒。'),
+MC('毛癬菌屬於哪一類微生物？',['真菌','細菌','病毒','藻類'],0,'毛癬菌是真菌，常見於皮膚或指甲。'),
+MC('抗生素主要用來治療甚麼？',['細菌感染','病毒感染','所有疾病','營養不良'],0,'抗生素是治療細菌感染的有效藥物。'),
+MC('關於抗生素的使用，以下哪一項正確？',['必須由醫生處方，並完成整個療程','可以自行購買服用','可以隨意停止服用','可以殺死病毒'],0,'抗生素需由醫生處方，病人必須完成整個療程。'),
+MC('為甚麼細菌會出現耐藥性？',['不當或長期使用抗生素','經常洗手','按時服藥','多做運動'],0,'不當或長期使用抗生素，會有利於具耐藥性的細菌生長。'),
+MU('濫用抗生素會帶來甚麼影響？',['增加患者的治療時間','增加死亡風險','社區可能爆發較難治癒的傳染病','令病毒立即消失','令所有細菌對人體有益'],[0,1,2],'濫用抗生素會令細菌出現耐藥性，增加治療時間和死亡風險，社區亦可能爆發難治的傳染病。'),
+TF('微生物幾乎無處不在，要用顯微鏡才能觀察到。',true,'微生物體型細小，要用顯微鏡觀察。'),
+TF('抗生素可以殺死病毒。',false,'抗生素主要治療細菌感染，不能殺死病毒。'),
+TF('我們可以自行服用抗生素。',false,'抗生素需由醫生處方，不可自行服用。')
+]},
+u6:{
+id:'u6',num:'第6課',title:'環境問題與可持續發展',tag:'污染、監測科技、氣候變化、綠色生活',cls:'uc6',
+review:[
+{t:'污染類型與來源',d:'噪音污染：車輛的引擎或鳴笛聲、建築工地的打樁機。空氣污染：工廠、車輛、船隻等排放的廢氣；塵埃也是空氣污染物。固體廢物污染：生活垃圾、建築廢棄材料。水污染：船隻漏油、工業廢水。'},
+{t:'監測污染與轉廢為能',d:'塵埃較多的地方要戴口罩，室內可使用空氣清新機。政府利用智慧燈柱的空氣質素感應器監測空氣污染、斑馬魚水質監測系統監測水污染、聲學相機檢測噪音污染。智能廚餘機收集廚餘，再用生物分解方法把廚餘分解成可發電的氣體。人造衛星可監測和收集紅潮數據，幫助預警環境污染危機。'},
+{t:'可持續發展與氣候變化',d:'可持續發展是滿足現今和後代生活需求的發展模式，確保大自然環境生生不息、天然資源不會枯竭，讓人類社會和經濟持續發展。影響因素包括污染問題、過度城市化、不可持續的資源使用、氣候變化和生物多樣性下降。極端天氣如熱浪乾旱、暴雨洪水、寒潮暴風雪和颱風，會影響自然環境和人類生活。'},
+{t:'保護環境與生態安全',d:'設立休漁期可讓魚類數量恢復；推廣綠色運輸可減少化石燃料消耗和溫室氣體排放，減緩全球增溫；濕地能淨化水質、防洪和提供棲息地；保護野生動物棲息地可避免非法捕獵，維持生物多樣性。生態安全是指國家賴以生存和發展的生態環境處於不受或少受破壞和威脅的狀態，包括水源、土地、大氣和生物物種安全。綠色生活可從衣、食、住、行實踐，例如捐贈二手衣物、選購有機農產品、避免損害樹木或污染河溪、使用綠色運輸。'}
+],
+questions:[
+MC('以下哪一項是噪音污染的來源？',['建築工地的打樁機','工廠排放的廢氣','船隻漏油','生活垃圾'],0,'建築工地的打樁機和車輛鳴笛聲都是噪音污染的來源。'),
+MC('以下哪一項是空氣污染的主要來源？',['工廠、車輛和船隻排放廢氣','生活垃圾','建築廢棄材料','船隻漏油'],0,'工廠、車輛和船隻排放的廢氣會造成空氣污染。'),
+MC('固體廢物污染的主要來源是甚麼？',['生活垃圾和建築廢棄材料','工廠廢氣','車輛鳴笛聲','工業廢水'],0,'生活垃圾和建築廢棄材料會造成固體廢物污染。'),
+MC('水污染的主要來源是甚麼？',['船隻漏油和工業廢水','建築工地打樁機','汽車廢氣','塵埃'],0,'船隻漏油和工業廢水會造成水污染。'),
+MC('在塵埃較多的地方，我們應該怎樣做？',['佩戴口罩','大聲唱歌','關閉所有窗戶並困在室內','用手撥開塵埃'],0,'在塵埃較多的地方應佩戴合適的口罩。'),
+MC('室內空氣中塵埃較多時，可以使用甚麼減少塵埃？',['空氣清新機','風扇加濕器','電視機','雪櫃'],0,'有需要時可在室內使用空氣清新機。'),
+MC('智慧燈柱利用甚麼監測空氣污染？',['空氣質素感應器','水質測試紙','聲學相機','温度計'],0,'智慧燈柱利用空氣質素感應器監測空氣污染。'),
+MC('斑馬魚水質監測系統用來監測甚麼污染？',['水污染','噪音污染','固體廢物污染','光污染'],0,'斑馬魚水質監測系統用來監測水污染。'),
+MC('聲學相機主要用來檢測甚麼污染？',['噪音污染','空氣污染','水污染','固體廢物污染'],0,'聲學相機用來檢測噪音污染。'),
+MC('智能廚餘機配合生物分解方法，可以把廚餘分解成甚麼？',['可發電的氣體','清潔食水','新鮮食物','建築材料'],0,'生物分解方法可把廚餘分解成可發電的氣體，達致轉廢為能。'),
+MC('人造衛星收集紅潮數據，對應對環境問題有甚麼幫助？',['預警環境污染可能引致的危機','令紅潮立即消失','增加紅潮數量','取代所有污水處理廠'],0,'人造衛星數據有助預警環境污染危機，促使各國制定防止污染措施。'),
+MC('甚麼是可持續發展？',['滿足現今和後代生活需求，確保天然資源不會枯竭','只滿足現今世代的需求','大量使用天然資源','停止所有經濟發展'],0,'可持續發展是滿足現今和後代生活需求的發展模式，確保天然資源不會枯竭。'),
+MU('以下哪些是影響地球環境與可持續發展的因素？',['污染問題','過度城市化','氣候變化','生物多樣性下降','垃圾分類回收'],[0,1,2,3],'污染問題、過度城市化、不可持續的資源使用、氣候變化和生物多樣性下降都是影響因素。'),
+MC('過度砍伐森林會造成甚麼影響？',['野生動物喪失棲息地，生態失衡','空氣變得更加清新','生物多樣性增加','海水變得更清潔'],0,'過度砍伐森林會令野生動物喪失棲息地，造成生態失衡。'),
+MC('城市工業化可能造成甚麼污染？',['空氣污染和水污染','只有噪音污染','只有光污染','完全沒有污染'],0,'城市工業化會產生廢氣造成空氣污染，垃圾及污水造成水污染。'),
+MC('熱浪和乾旱可能帶來甚麼影響？',['引發森林火災、土地貧瘠、農作物失收','土地變得肥沃','氣溫下降','海水增加'],0,'熱浪乾旱會引發森林火災、令土地貧瘠，影響農業、漁業和畜牧業。'),
+MC('暴雨和洪水可能帶來甚麼影響？',['土地淹沒、動物失去棲息地、經濟損失','土地變得乾燥','空氣污染消失','所有動物增加'],0,'暴雨洪水會淹沒土地，動物失去棲息地，房屋和農田被淹沒造成經濟損失。'),
+MC('以下哪一項有助保護自然環境？',['設立休漁期','過度捕魚','大量砍伐森林','隨意丟棄垃圾'],0,'設立休漁期可讓魚類數量恢復，有助保護自然環境。'),
+MC('推廣綠色運輸有甚麼好處？',['減少化石燃料消耗和溫室氣體排放，減緩全球增溫','增加空氣污染','令交通更擠塞','消耗更多能源'],0,'綠色運輸可減少化石燃料消耗和溫室氣體排放，減緩全球增溫。'),
+MC('濕地保育有甚麼作用？',['淨化水質、防洪、為生物提供棲息地','增加沙漠面積','令水源枯竭','消滅所有生物'],0,'濕地能淨化水質、防洪，並為無數生物提供棲息地。'),
+MC('甚麼是生態安全？',['國家賴以生存和發展的生態環境處於不受或少受破壞和威脅的狀態','所有森林都被砍伐','所有動物都住在動物園','人類不再需要天然資源'],0,'生態安全包括水源、土地、大氣和生物物種安全。'),
+MC('以下哪一項是綠色生活的方法？',['捐贈二手衣物和選購有機農產品','購買大量即棄包裝飲品','長時間開啟霓虹燈','過度消費'],0,'捐贈二手衣物、選購有機農產品、避免污染河溪和使用綠色運輸都是綠色生活。'),
+TF('生物多樣性下降可能導致物種滅絕和糧食短缺。',true,'生物多樣性下降會使食物及棲息地減少，導致物種滅絕和資源枯竭。'),
+TF('我們應過度消費以促進經濟發展。',false,'過度消費會浪費資源，不利可持續發展。')
+]},
+u7:{
+id:'u7',num:'第7課',title:'科技創造未來',tag:'科學與科技、人工智能、大數據、物聯網',cls:'uc1',
+review:[
+{t:'科學與科技',d:'科學是認識大自然的規律；科技是人們為解決生活問題而發明的工具或技術。古人用獨輪車搬運重物（槓桿原理）、生火取暖（摩擦力產生熱）、造木橋過河（橫樑承受載重時向下彎曲所受到的壓縮力和拉伸力）。人類會觀察和模仿大自然，運用創意，並在過程中累積經驗。'},
+{t:'科學與科技互相推動',d:'科學發現能促進科技發展，例如冷縮熱脹的原理促成水銀溫度計的發明；科技發展亦能推動科學進步，例如疫苗科技的發展推動了微生物學和疾病傳播的研究。電腦和萬維網的誕生讓人們輕易分享資訊；高錕提出利用光纖傳輸訊息的理論，促進了現代高速網絡的發展。'},
+{t:'人工智能、大數據與物聯網',d:'人工智能是科學家以工程技術製造出來、擁有類人類智慧的產品或程式，可以模擬人類思考、學習、推理和判斷，例如聊天機械人、智能電話人臉解鎖、汽車智能駕駛系統。大數據包括文字、圖像、影音等，資料數量龐大、產生速度快、類型多樣化，需要專門的電腦和技術儲存和分析；分析大數據能找出規律，了解現況和趨勢。物聯網是在物品上安裝感應器，並連接到網絡，實現智能控制和物品間的資料交換，例如智能運輸、智能家居、智能物流和智能健康監測系統。'},
+{t:'創新科技的影響',d:'好處：便利溝通、簡化流程、提升效率、帶來自動化生活。壞處：私隱洩露、數據安全隱患、網絡故障時服務中斷、虛假資訊傳播。我們應小心使用創新科技，注意網絡安全，不要利用人工智能進行詐騙或發佈虛假信息，也不要過度分享個人資料。'}
+],
+questions:[
+MC('甚麼是科學？',['認識大自然的規律','為解決生活問題而發明的工具','一種娛樂活動','只研究電腦的學問'],0,'科學是認識大自然的規律。'),
+MC('甚麼是科技？',['人們為解決生活問題而發明的工具或技術','認識大自然的規律','一種自然現象','只指智能電話'],0,'科技是人們為解決生活問題而發明的工具或技術。'),
+MC('古人用獨輪車搬運重物，應用了甚麼科學原理？',['槓桿原理','光合作用','空氣壓力','電磁感應'],0,'獨輪車應用了槓桿原理。'),
+MC('古人生火取暖，涉及甚麼科學原理？',['摩擦力產生熱','空氣受熱下降','水凝固成冰','光線反射'],0,'生火涉及摩擦力產生熱。'),
+MC('木橋橫樑承受載重時向下彎曲，會受到甚麼力？',['壓縮力和拉伸力','只有浮力','只有磁力','只有摩擦力'],0,'木橋應用了橫樑承受載重時向下彎曲所受到的壓縮力和拉伸力。'),
+MC('冷縮熱脹的科學原理促成了甚麼科技發明？',['水銀溫度計','智能電話','電燈','汽車'],0,'冷縮熱脹的原理促成了水銀溫度計的發明。'),
+MC('疫苗科技的發展推動了甚麼科學研究？',['微生物學和疾病傳播的研究','天文學研究','地質研究','數學研究'],0,'疫苗科技推動了微生物學和疾病傳播的研究。'),
+MC('誰提出利用光纖來傳輸訊息的理論？',['高錕','牛頓','愛因斯坦','達爾文'],0,'高錕提出利用光纖傳輸訊息的理論。'),
+MC('甚麼是人工智能？',['模擬人類思考的產品或程式','一種天然植物','一種污染物','一種交通工具'],0,'人工智能是擁有類人類智慧、可模擬人類思考的產品或程式。'),
+MC('以下哪一項是人工智能的應用？',['聊天機械人和智能駕駛系統','傳統手寫信件','木橋','水循環'],0,'聊天機械人、人臉解鎖和智能駕駛系統都應用了人工智能。'),
+MC('人工智能帶來甚麼好處？',['簡化人手操作的工序，帶來自動化生活','增加所有工作的難度','令網絡一定中斷','令個人資料一定外洩'],0,'人工智能可簡化人手操作，帶來自動化生活。'),
+MC('使用人工智能時，以下哪一項是正確的做法？',['不使用人工智能進行詐騙或發佈虛假信息','利用人工智能詐騙','發佈虛假信息','把所有人的個人資料公開'],0,'我們不應利用人工智能進行詐騙或發佈虛假信息。'),
+MC('大數據有甚麼特點？',['資料數量龐大、產生速度快、類型多樣化','資料數量很少、產生速度慢','只有文字一種類型','不需要電腦儲存'],0,'大數據包括文字、圖像、影音等，資料數量龐大、產生速度快、類型多樣化。'),
+MC('分析大數據有甚麼好處？',['找出規律，了解現況和趨勢','令所有資料消失','增加停電機會','令網絡速度變慢'],0,'分析大數據能找出規律，了解現況和趨勢，為決策提供依據。'),
+MC('大數據可能帶來甚麼壞處？',['私隱外洩的風險','令空氣污染增加','令食物腐壞','令海水上升'],0,'大數據可能令個人資料有外洩、被過度收集或濫用的風險。'),
+MC('甚麼是物聯網？',['在物品上安裝感應器並連接到網絡，實現智能控制和資料交換','只使用紙張記錄資料','一種空氣污染物','一種微生物'],0,'物聯網是在物品上安裝感應器，並連接到網絡的技術。'),
+MC('以下哪一項是物聯網的應用？',['智能家居和智能運輸系統','傳統木橋','水循環','光合作用'],0,'智能運輸、智能家居、智能物流和智能健康監測系統都是物聯網應用。'),
+MC('物聯網怎樣幫助交通管理？',['收集交通流量數據，幫助政府動態控制交通','令所有車輛消失','增加交通擠塞','令紅綠燈永久失靈'],0,'物聯網可收集交通流量數據，幫助政府部門調整紅綠燈時間和優化道路。'),
+MC('以下哪一項是創新科技帶來的好處？',['便利溝通和簡化流程，提升效率','增加私隱洩露','造成數據安全隱患','令網絡故障時服務中斷'],0,'創新科技可便利溝通、簡化流程、提升效率。'),
+MC('以下哪一項是創新科技帶來的壞處？',['私隱洩露和數據安全隱患','便利溝通','簡化流程','提升效率'],0,'創新科技可能帶來私隱洩露、數據安全隱患、服務中斷和虛假資訊等問題。'),
+TF('科學發現能促進科技發展，科技發展亦能推動科學進步。',true,'科學與科技會互相推動。'),
+TF('我們應把所有個人資料公開給所有網站。',false,'我們應小心保護個人資料，注意網絡安全。')
+]},
+quiz:{
+id:'quiz',num:'綜合小測',title:'第二段考小測',tag:'第5–7課隨機20題',cls:'ucm',
+review:[{t:'小測玩法',d:'從第5、6、7課隨機抽出20題，考考你對微生物、環境與可持續發展、創新科技的認識。答錯會顯示解說，完成後按分數獲星。'}],
+questions:[]
+}
+};
+
+var PAPER_KEYS=['S'];
+var PAPERS={};
+PAPERS.S={
+id:'paperS',code:'S',cls:'pc',title:'第二段考預測模擬卷',tag:'按第一段考題型推理',
+sub:'小五科學科 · 第5–7課 · 80分 · 建議25分鐘',total:80,
+note:'根據青衣主恩小學第一段考9節題型推算，並非學校官方試卷；所有答案點選作答。如之後公布新增課題，會沿用同一格式擴充。',
+sections:[
+{type:'mc',label:'一',title:'不供詞填充（點選答案）',per:3,items:[
+ {q:'微生物的體型十分細小，要用____才能觀察到。',opts:['顯微鏡','放大鏡','望遠鏡','温度計'],ans:0,explain:'微生物要用顯微鏡才能觀察到。'},
+ {q:'可持續發展是在確保天然資源不會____的情況下，讓人類社會和經濟持續發展。',opts:['枯竭','增加','循環','再生'],ans:0,explain:'可持續發展確保天然資源不會枯竭。'}
+]},
+{type:'mc',label:'二',title:'簡答題（點選答案）',per:3,items:[
+ {q:'以下哪兩項是常見的微生物類別？',opts:['細菌和真菌','鐵和銅','水和空氣','陽光和泥土'],ans:0,explain:'常見微生物包括病毒、細菌、真菌和藻類。'},
+ {q:'以下哪兩項是環境污染的類型？',opts:['噪音污染和水污染','蛋白質和維生素','槓桿和摩擦力','氧氣和二氧化碳'],ans:0,explain:'污染類型包括噪音、空氣、固體廢物和水污染。'}
+]},
+{type:'mc',label:'三',title:'問答題（點選答案）',per:4,items:[
+ {q:'寫出微生物對人類的兩個好處。',opts:['利用酵母製作麵包、利用細菌分解廚餘','利用病毒治療所有疾病、利用真菌製造塑料','微生物只會令食物腐壞','微生物只能存在於實驗室'],ans:0,explain:'微生物可用來加工食物、分解廚餘、處理污水和製造抗生素等。'},
+ {q:'寫出兩種促進可持續發展的方法。',opts:['設立休漁期、推廣綠色運輸','過度砍伐森林、大量使用化石燃料','增加即棄包裝、過度消費','捕捉更多野生動物、填平濕地'],ans:0,explain:'設立休漁期、推廣綠色運輸、濕地保育和保護野生動物棲息地都有助可持續發展。'}
+]},
+{type:'table',label:'四',title:'填表題',per:3,
+ intro:'請把代表答案填在表格內的橫線「____」上。（答案不可重複使用）',
+ columns:['污染類型','污染來源'],
+ bank:['車輛引擎或鳴笛聲、建築工地打樁機','工廠、車輛、船隻排放的廢氣','生活垃圾、建築廢棄材料','船隻漏油、工業廢水','植樹和清潔海灘'],
+ items:[
+  {left:'噪音污染',ans:'車輛引擎或鳴笛聲、建築工地打樁機'},
+  {left:'空氣污染',ans:'工廠、車輛、船隻排放的廢氣'},
+  {left:'固體廢物污染',ans:'生活垃圾、建築廢棄材料'},
+  {left:'水污染',ans:'船隻漏油、工業廢水'}
+ ]},
+{type:'venn',label:'五',title:'比較異同',per:3,
+ intro:'以下各項屬於空氣污染、水污染，還是兩者都有？',
+ leftTitle:'空氣污染',rightTitle:'水污染',
+ statements:['車輛和船隻排放的廢氣','工廠排放的廢氣和廢水','船隻漏油','建築工地的塵埃'],
+ answers:['left','both','right','left']},
+{type:'mc',label:'六',title:'實驗題',per:3,
+ scene:'<div class="scene-title">實驗：小明把兩份相同的麵糰分別放入A、B杯。A杯加入酵母，B杯不加，兩杯都放在溫暖的地方一小時。</div><table class="exam-table"><tr><th>杯子</th><th>處理方法</th><th>一小時後的變化</th></tr><tr><td>A杯</td><td>加入酵母</td><td>麵糰膨脹變大</td></tr><tr><td>B杯</td><td>不加酵母</td><td>麵糰沒有明顯變化</td></tr></table>',
+ items:[
+  {q:'A杯的麵糰有甚麼變化？',opts:['膨脹變大','縮小變硬','變成液體','完全沒有變化'],ans:0,explain:'酵母發酵產生氣體，令麵糰膨脹變大。'},
+  {q:'為甚麼A杯的麵糰會出現這個變化？',opts:['酵母發酵產生二氧化碳','酵母把麵糰變成水','麵糰吸收了大量水分','杯子的顏色改變'],ans:0,explain:'酵母發酵產生二氧化碳，令麵糰膨脹鬆軟。'},
+  {q:'這個實驗中，以下哪一項是要保持不變的因素？',opts:['麵粉、水和溫度','酵母的份量','A杯和B杯的標籤','麵糰的形狀'],ans:0,explain:'公平測試中，除了酵母，麵粉、水、溫度和時間等都要保持不變。'},
+  {q:'如果把A杯放入冰箱，發酵會有甚麼變化？',opts:['發酵減慢','發酵立即消失','麵糰變成石頭','酵母變成病毒'],ans:0,explain:'低溫會令酵母的發酵活動減慢。'}
+ ]},
+{type:'mc',label:'七',title:'生活情境題',per:3,items:[
+ {pre:'志明在網上商店購物，網站要求他提供身份證號碼、地址和電話。',q:'這樣做可能帶來甚麼風險？',opts:['個人資料外洩','空氣污染','噪音污染','食物腐壞'],ans:0,explain:'在網上提供過多個人資料，可能增加私隱外洩的風險。'},
+ {pre:'志明在網上商店購物，網站要求他提供身份證號碼、地址和電話。',q:'他應該怎樣做？',opts:['只在可信平台填寫必要資料','把所有資料公開','把密碼告訴網友','立即付款，不用查證'],ans:0,explain:'應只在可信的購物平台填寫必要資料，保護個人私隱。'}
+]},
+{type:'mc',label:'八',title:'資料分析題',per:3,
+ scene:'<div class="scene-title">資料：三個地區的空氣污染物濃度</div><table class="exam-table"><tr><th>地區</th><th>空氣污染物濃度（微克／立方米）</th></tr><tr><td>甲區</td><td>15</td></tr><tr><td>乙區</td><td>45</td></tr><tr><td>丙區</td><td>30</td></tr></table>',
+ items:[
+  {q:'哪個地區的空氣污染最嚴重？',opts:['乙區','甲區','丙區','三個地區相同'],ans:0,explain:'乙區的空氣污染物濃度最高（45微克／立方米），污染最嚴重。'},
+  {q:'以下哪項方法有助改善空氣污染？',opts:['推廣綠色運輸，減少化石燃料','焚燒更多垃圾','增加私家車數目','過度砍伐森林'],ans:0,explain:'推廣綠色運輸可減少化石燃料消耗和溫室氣體排放。'}
+ ]},
+{type:'wordbank',label:'九',title:'填圖題',per:3,
+ scene:'<div class="scene-title">微生物分類圖：把適當的微生物類別填在橫線上。</div><div class="scene-people"><div class="sp"><div class="face">🦠</div>微生物</div></div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px"><div class="sp" style="background:#fff;border:2px solid #b8f0e4;border-radius:12px;padding:8px">① 最細小，必須依靠其他生物才能繁殖</div><div class="sp" style="background:#fff;border:2px solid #b8f0e4;border-radius:12px;padding:8px">② 有桿狀、弧狀、球狀、螺旋狀</div><div class="sp" style="background:#fff;border:2px solid #b8f0e4;border-radius:12px;padding:8px">③ 由很幼的菌絲組成，包括酵母和霉菌</div><div class="sp" style="background:#fff;border:2px solid #b2e0ff;border-radius:12px;padding:8px">④ 大部分浮游於淡水或海洋，能自行製造食物</div></div>',
+ intro:'點選微生物類別，再點選橫線；每個類別只可用一次。',
+ bank:['病毒','細菌','真菌','藻類','抗生素'],
+ items:[
+  {q:'① 最細小，必須依靠其他生物才能繁殖：____',ans:'病毒'},
+  {q:'② 有桿狀、弧狀、球狀、螺旋狀：____',ans:'細菌'},
+  {q:'③ 由很幼的菌絲組成，包括酵母和霉菌：____',ans:'真菌'},
+  {q:'④ 大部分浮游於淡水或海洋，能自行製造食物：____',ans:'藻類'}
+ ]}
+]};
+
+var ANALYSIS={
+title:'第一段考 → 第二段考：科學科題型推理',
+intro:'第一段考共80分、25分鐘、9節。題目緊扣第1–4課簡報的填空、圖表和實驗內容；因此第二段考會按同一9節格式，集中考核第5–7課的微生物、環境與可持續發展、科技創造未來。',
+first:[
+ {label:'一',type:'不供詞填充',marks:'6%',content:'空氣佔有空間、氮氣',lesson:'第3課'},
+ {label:'二',type:'簡答題',marks:'6%',content:'肺、鼻（呼吸系統）',lesson:'第1課'},
+ {label:'三',type:'問答題',marks:'8%',content:'水的可逆轉變化、睾丸和卵巢功能',lesson:'第4、2課'},
+ {label:'四',type:'填表題',marks:'12%',content:'可逆轉 vs 不可逆轉的變化',lesson:'第4課'},
+ {label:'五',type:'比較異同',marks:'12%',content:'青春期男女的身體變化',lesson:'第2課'},
+ {label:'六',type:'實驗題',marks:'12%',content:'呼吸系統模型、紙包飲品氣壓',lesson:'第1、3課'},
+ {label:'七',type:'生活情境',marks:'6%',content:'真空和充氣包裝',lesson:'第3課'},
+ {label:'八',type:'資料分析',marks:'6%',content:'早餐營養、青春期影響因素',lesson:'第2課'},
+ {label:'九',type:'填圖題',marks:'12%',content:'呼吸系統器官',lesson:'第1課'}
+],
+predicted:[
+ {label:'一',type:'不供詞填充',marks:'6%',content:'顯微鏡、天然資源枯竭',lesson:'第5、6課'},
+ {label:'二',type:'簡答題',marks:'6%',content:'微生物類別、污染類型',lesson:'第5、6課'},
+ {label:'三',type:'問答題',marks:'8%',content:'微生物的好處、可持續發展方法',lesson:'第5、6課'},
+ {label:'四',type:'填表題',marks:'12%',content:'污染類型 → 污染來源',lesson:'第6課'},
+ {label:'五',type:'比較異同',marks:'12%',content:'空氣污染 vs 水污染',lesson:'第6課'},
+ {label:'六',type:'實驗題',marks:'12%',content:'酵母發酵實驗（公平測試）',lesson:'第5課'},
+ {label:'七',type:'生活情境',marks:'6%',content:'網購個人資料風險',lesson:'第7課'},
+ {label:'八',type:'資料分析',marks:'6%',content:'空氣污染物濃度數據',lesson:'第6課'},
+ {label:'九',type:'填圖題',marks:'12%',content:'微生物分類',lesson:'第5課'}
+],
+tips:[
+ '不供詞填充：背熟簡報底線答案，特別是微生物類別、污染類型和可持續發展的定義。',
+ '簡答題：用完整詞語作答；溫習時把「類別、來源、好處、壞處」分類記。',
+ '問答題：先寫出具體例子或方法，再補充原因；微生物好處可記「麵包、廚餘、污水、益生菌」。',
+ '填表題：先分辨污染類型，再把來源配上去；答案不可重複使用。',
+ 'Venn：先找兩邊共同點，例如工廠同時排放廢氣和廢水；其餘按定義分類。',
+ '實驗題：緊記公平測試——要改變的因素、要量度的因素、要保持不變的因素。',
+ '生活情境：留意個人資料和網絡安全；網購時只在可信平台填寫必要資料。',
+ '資料分析：先讀標題和單位，再比較數值；數值越大，污染越嚴重。',
+ '填圖題：用特徵辨認微生物類別，例如「最細小、要寄生」是病毒，「菌絲、酵母霉菌」是真菌。'
+],
+note:'以上是根據第一段考題型所作的預測，並非學校官方試卷。若之後公布新增課題，會沿用同一9節格式及80分分佈，在 units.js 加入新單元、在 paperSecond.js 加入新題目即可擴充。'
+};
+
+
+// STATE
+var S={mode:'single',cur:null,rq:[],ri:0,pts:[0,0],turn:0,stars:{},sound:true,names:['爸爸','孩子']};
+var LS_KEY='p5_science_v1';
+function loadProgress(){try{var d=localStorage.getItem(LS_KEY);if(d)S.stars=JSON.parse(d)}catch(e){}}
+function saveProgress(){try{localStorage.setItem(LS_KEY,JSON.stringify(S.stars))}catch(e){}}
+function totalStars(){var t=0;for(var k in S.stars)t+=S.stars[k];return t}
+
+// SOUND
+var audioCtx;
+function beep(f,d,t){if(!S.sound)return;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=0.15;g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d/1000);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d/1000)}catch(e){}}
+function sndCorrect(){beep(523,100);setTimeout(function(){beep(659,100)},100)}
+function sndWrong(){beep(220,300,'sawtooth')}
+function sndWin(){beep(523,120);setTimeout(function(){beep(659,120)},130);setTimeout(function(){beep(784,200)},260)}
+
+function toggleSound(){S.sound=!S.sound;document.getElementById('soundBtn').textContent='聲音：'+(S.sound?'開':'關')}
+
+// CONFETTI
+function confetti(){var c=['#ff8fab','#06d6a0','#4d96ff','#ffb703','#9b5de5','#ff8c42'];for(var i=0;i<40;i++){var e=document.createElement('div');e.className='conf';e.style.cssText='left:'+Math.random()*100+'vw;background:'+c[i%c.length]+';width:'+(6+Math.random()*6)+'px;height:'+(6+Math.random()*6)+'px;animation-duration:'+(1.5+Math.random()*2)+'s;animation-delay:'+(Math.random()*0.5)+'s';document.body.appendChild(e);setTimeout(function(el){el.remove()},4000,e)}}
+
+// SCREEN
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});var el=document.getElementById('screen-'+id);if(el)el.classList.add('active')}
+
+function goHome(){
+  S.cur=null;S.rq=[];S.ri=0;S.pts=[0,0];S.turn=0;E=null;
+  document.getElementById('tbTitle').textContent='小五科學科 · 第二段考';
+  showScreen('home');renderHome();updateScoreline()}
+
+function setMode(m){
+  S.mode=m;
+  document.getElementById('modeSingle').classList.toggle('sel',m==='single');
+  document.getElementById('modeTwo').classList.toggle('sel',m==='two');
+  document.getElementById('nameRow').style.display=m==='two'?'flex':'none';
+  saveNames();
+}
+function saveNames(){
+  S.names[0]=document.getElementById('name1').value||'爸爸';
+  S.names[1]=document.getElementById('name2').value||'孩子';
+}
+function quickName(which,name){
+  var el=document.getElementById('name'+which);
+  if(el){el.value=name;saveNames();}
+}
+function maxStars(){return UNIT_KEYS.length+3+PAPER_KEYS.length*3}
+function paperStarsHTML(pid){
+  var got=S.stars[pid]||0;var h='';
+  for(var i=0;i<3;i++)h+='<span class="'+(i<got?'got':'off')+'">★</span>';
+  return h;
+}
+function renderUnitGrid(elId,keys){
+  var g=document.getElementById(elId);if(!g)return;var h='';
+  keys.forEach(function(k){
+    var u=DATA[k];
+    var got=S.stars[k]||0;
+    var max=u.id==='quiz'?3:1;
+    var st='';for(var i=0;i<max;i++)st+='<span class="'+(i<got?'got':'off')+'">★</span>';
+    h+='<div class="unit-card '+u.cls+'" onclick="enterUnit(\''+k+'\')">';
+    h+='<div class="u-num">'+u.num+'</div>';
+    h+='<h3>'+u.title+'</h3>';
+    h+='<div class="u-tag">'+u.tag+'</div>';
+    h+='<div class="ustars">'+st+'</div>';
+    h+='</div>';
+  });
+  g.innerHTML=h;
+}
+function renderPaperGrid(elId,keys){
+  var pg=document.getElementById(elId);if(!pg)return;var ph='';
+  keys.forEach(function(k){
+    var p=PAPERS[k];var best=S.stars[p.id]||0;
+    ph+='<div class="paper-card '+p.cls+'" onclick="enterPaper(\''+k+'\')">';
+    ph+='<span class="p-tag">'+p.tag+'</span><h3>'+p.title+'</h3>';
+    ph+='<div class="p-meta">'+p.sub+'<br>'+p.sections.length+'節 · '+p.total+'分 · 最佳成績：'+(best?best+' / 3 星':'未挑戰')+'</div>';
+    ph+='<div class="p-stars">'+paperStarsHTML(p.id)+'</div>';
+    ph+='</div>';
+  });
+  pg.innerHTML=ph;
+}
+function renderHome(){
+  renderUnitGrid('newUnitGrid',UNIT_KEYS.concat(['quiz']));
+  renderPaperGrid('newPaperGrid',PAPER_KEYS);
+  document.getElementById('totalStars').textContent=totalStars();
+  document.getElementById('maxStars').textContent=maxStars();
+}
+
+function enterUnit(k){
+  S.cur=k;
+  if(k==='quiz'){
+    // Build quiz from random questions across all units
+    var pool=[];
+    UNIT_KEYS.forEach(function(uk){
+      DATA[uk].questions.forEach(function(q){pool.push(q)});
+    });
+    shuffle(pool);
+    DATA.quiz.questions=pool.slice(0,20);
+  }
+  showReview();
+}
+
+// REVIEW
+var revIdx=0;
+function showReview(){
+  revIdx=0;showScreen('review');renderFlash();
+}
+function renderFlash(){
+  var u=DATA[S.cur];var r=u.review;
+  var c=document.getElementById('flashCard');
+  c.innerHTML='<div class="f-t">'+r[revIdx].t+'</div><div class="f-d">'+r[revIdx].d+'</div>';
+  document.getElementById('revCount').textContent=(revIdx+1)+' / '+r.length;
+}
+function revNav(d){
+  var u=DATA[S.cur];var r=u.review;
+  revIdx=Math.max(0,Math.min(r.length-1,revIdx+d));
+  renderFlash();
+}
+
+// QUIZ
+function startRounds(){
+  var u=DATA[S.cur];
+  S.rq=u.questions.slice();shuffle(S.rq);S.rq.forEach(shuffleChoice);
+  S.ri=0;S.pts=[0,0];S.turn=0;
+  showScreen('quiz');renderQ();
+}
+
+function renderQ(){
+  if(S.ri>=S.rq.length){showResult();return}
+  var q=S.rq[S.ri];
+  var sc=document.getElementById('screen-quiz');
+  var h='';
+  if(S.mode==='two'){
+    h+='<div class="turnbar p'+S.turn+'">'+S.names[S.turn]+' 的回合</div>';
+  }
+  h+='<div class="card">';
+  h+='<div class="qhead"><span class="qcount">第 '+(S.ri+1)+' / '+S.rq.length+' 題</span>';
+  h+='<div class="qtags"><span class="tag">'+typeLabel(q.type)+'</span></div></div>';
+  if(q.passage)h+='<details class="passage" open><summary>閱讀文章（可收起）</summary><div class="p-body">'+esc(q.passage)+'</div></details>';
+  h+='<div class="qtext">'+esc(q.q)+'</div>';
+
+  if(q.type==='mc'){
+    var letters='ABCD';
+    q.opts.forEach(function(o,i){
+      h+='<button class="opt" data-i="'+i+'" onclick="ansMC(this,'+i+','+q.ans+')"><span class="ltag">'+letters[i]+'</span><span>'+esc(o)+'</span></button>';
+    });
+  } else if(q.type==='tf'){
+    h+='<button class="opt" data-v="true" onclick="ansTF(this,true,'+q.ans+')"><span class="ltag">✓</span><span>對</span></button>';
+    h+='<button class="opt" data-v="false" onclick="ansTF(this,false,'+q.ans+')"><span class="ltag">✗</span><span>錯</span></button>';
+  } else if(q.type==='multi'){
+    S.multiSel=[];S.multiDone=false;
+    q.opts.forEach(function(o,i){
+      h+='<button class="chk" data-i="'+i+'" onclick="multiToggle(this,'+i+')"><span class="box"></span><span>'+esc(o)+'</span></button>';
+    });
+    h+='<div class="next-row" id="multiSubmit"><button class="btn btn-primary" onclick="ansMulti()">提交答案</button></div>';
+  }
+
+  h+='<div class="fb" id="feedback"></div>';
+  h+='<div class="next-row" id="nextRow" style="display:none"><button class="btn btn-primary" onclick="nextQ()">下一題 &#8594;</button></div>';
+  h+='</div>';
+  sc.innerHTML=h;
+}
+
+function ansMC(el,idx,ans){
+  if(el.classList.contains('correct')||el.classList.contains('wrong'))return;
+  document.querySelectorAll('.opt').forEach(function(o){o.disabled=true});
+  var correct=idx===ans;
+  if(correct){el.classList.add('correct');S.pts[S.turn]++;sndCorrect()}else{
+    el.classList.add('wrong');sndWrong();
+    document.querySelectorAll('.opt')[ans].classList.add('correct');
+  }
+  showFB(correct,S.rq[S.ri].explain);
+}
+
+function ansTF(el,val,ans){
+  if(el.classList.contains('correct')||el.classList.contains('wrong'))return;
+  document.querySelectorAll('.opt').forEach(function(o){o.disabled=true});
+  var correct=val===ans;
+  if(correct){el.classList.add('correct');S.pts[S.turn]++;sndCorrect()}else{
+    el.classList.add('wrong');sndWrong();
+    document.querySelectorAll('.opt').forEach(function(o){if((o.dataset.v==='true')===(ans===true))o.classList.add('correct')});
+  }
+  showFB(correct,S.rq[S.ri].explain);
+}
+
+function multiToggle(el,i){
+  if(S.multiDone)return;
+  var pos=S.multiSel.indexOf(i);
+  if(pos>=0)S.multiSel.splice(pos,1);else S.multiSel.push(i);
+  el.classList.toggle('sel');
+  el.querySelector('.box').textContent=(el.classList.contains('sel')?'✓':'');
+}
+function ansMulti(){
+  if(S.multiDone)return;
+  S.multiDone=true;
+  var q=S.rq[S.ri],sel=S.multiSel.slice().sort(),ans=q.ans.slice().sort();
+  var correct=sel.length===ans.length&&sel.every(function(v,i){return v===ans[i]});
+  document.querySelectorAll('#screen-quiz .chk').forEach(function(el){
+    el.disabled=true;var i=parseInt(el.dataset.i,10);
+    if(q.ans.indexOf(i)>=0)el.classList.add('ok');
+    else if(el.classList.contains('sel'))el.classList.add('no');
+  });
+  var sub=document.getElementById('multiSubmit');if(sub)sub.style.display='none';
+  if(correct){S.pts[S.turn]++;sndCorrect();}else{sndWrong();}
+  showFB(correct,(correct?'':'正確答案：'+q.ans.map(function(i){return q.opts[i]}).join('、')+'。')+(q.explain||''));
+}
+
+function showFB(ok,txt){
+  var fb=document.getElementById('feedback');
+  fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML='<div class="fb-title">'+(ok?'✓ 答對了！':'✗ 答錯了')+'</div>'+txt;
+  document.getElementById('nextRow').style.display='';
+}
+
+function nextQ(){
+  S.ri++;
+  if(S.mode==='two')S.turn=1-S.turn;
+  updateScoreline();
+  renderQ();
+}
+
+function updateScoreline(){
+  var sl=document.getElementById('scoreline');
+  if(S.mode==='two'&&S.rq.length>0){
+    sl.innerHTML='<div class="score p0">'+S.names[0]+': '+S.pts[0]+'</div><div class="score p1">'+S.names[1]+': '+S.pts[1]+'</div>';
+  }else{sl.innerHTML=''}
+}
+
+// RESULT
+function showResult(){
+  showScreen('result');sndWin();confetti();
+  var u=DATA[S.cur];var total=S.rq.length;
+  var score=S.mode==='two'?Math.max(S.pts[0],S.pts[1]):S.pts[0];
+  var pct=Math.round(score/total*100);
+  var stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+
+  // Save stars
+  if(S.cur==='quiz'){
+    var prev=S.stars.quiz||0;
+    if(stars>prev)S.stars.quiz=stars;
+  }else{
+    S.stars[S.cur]=1;
+  }
+  saveProgress();
+
+  var starH='';for(var i=0;i<3;i++)starH+='<span class="'+(i<stars?'got':'no')+'">★</span>';
+  var msg=stars===3?'太棒了！完美表現！🎉':stars===2?'做得很好！繼續努力！👏':stars===1?'不錯！再試一次可以更好！💪':'別灰心，多練習就會進步！💪';
+
+  var h='<h2>'+u.title+' — 完成！</h2>';
+  h+='<div class="bigscore">'+score+' / '+total+'</div>';
+  h+='<div class="rstars">'+starH+'</div>';
+  h+='<div class="rmsg">'+msg+'</div>';
+  h+='<div class="rsub">正確率：'+pct+'%'+(S.mode==='two'?'<br>'+S.names[0]+': '+S.pts[0]+' 分 | '+S.names[1]+': '+S.pts[1]+' 分':'')+'</div>';
+  h+='<div class="rbtns">';
+  h+='<button class="btn btn-primary" onclick="goHome()">返回主頁</button>';
+  h+='<button class="btn btn-ghost" onclick="enterUnit(\''+S.cur+'\')">再挑戰一次</button>';
+  h+='</div>';
+  document.getElementById('resultBox').innerHTML=h;
+}
+
+// STARS TABLE
+function showStars(){
+  showScreen('stars');
+  var keys=UNIT_KEYS.concat(['quiz']);
+  var h='<tr><th>項目</th><th>星星</th><th>狀態</th></tr>';
+  var total=0;
+  keys.forEach(function(k){
+    var u=DATA[k];var got=S.stars[k]||0;var mx=k==='quiz'?3:1;
+    total+=got;
+    var st='';for(var i=0;i<mx;i++)st+='<span class="'+(i<got?'got':'no')+'">★</span>';
+    h+='<tr><td>'+u.title+'</td><td>'+st+'</td><td>'+(got>=mx?'已完成':'未完成')+'</td></tr>';
+  });
+  PAPER_KEYS.forEach(function(k){
+    var p=PAPERS[k];var got=S.stars[p.id]||0;total+=got;
+    h+='<tr><td>'+p.title+'</td><td>'+paperStarsHTML(p.id)+'</td><td>'+(got>=3?'已完成':got>0?'最佳 '+got+' 星':'未挑戰')+'</td></tr>';
+  });
+  document.getElementById('starTable').innerHTML=h;
+  var mx=maxStars();
+  var reward=total>=mx?'🏆 全部完成！你是科學小博士！':total>=Math.round(mx*0.75)?'🌟 很棒！快要全部完成了！':total>=Math.round(mx*0.4)?'👍 不錯的成績！繼續加油！':'💪 多練習，你會越來越好的！';
+  document.getElementById('rewardBox').innerHTML='星星總數：'+total+' / '+mx+'<br>'+reward;
+}
+
+function showAnalysis(){
+  var a=ANALYSIS,h='';
+  h+='<div class="round-banner">'+a.title+'</div>';
+  h+='<div class="card"><div class="hintline">'+a.intro+'</div>';
+  h+='<h3 style="margin:14px 0 4px">第一段考（第1–4課）題型</h3>';
+  h+='<table class="tbl"><tr><th>節</th><th>題型</th><th>分數</th><th>考核內容</th><th>對應課</th></tr>';
+  a.first.forEach(function(r){h+='<tr><td>'+r.label+'</td><td>'+r.type+'</td><td>'+r.marks+'</td><td>'+r.content+'</td><td>'+r.lesson+'</td></tr>';});
+  h+='</table>';
+  h+='<h3 style="margin:14px 0 4px">第二段考（第5–7課）預測</h3>';
+  h+='<table class="tbl"><tr><th>節</th><th>題型</th><th>分數</th><th>預測內容</th><th>對應課</th></tr>';
+  a.predicted.forEach(function(r){h+='<tr><td>'+r.label+'</td><td>'+r.type+'</td><td>'+r.marks+'</td><td>'+r.content+'</td><td>'+r.lesson+'</td></tr>';});
+  h+='</table>';
+  h+='<h3 style="margin:14px 0 4px">溫習與答題技巧</h3><ul class="tips">';
+  a.tips.forEach(function(t){h+='<li>'+t+'</li>';});
+  h+='</ul>';
+  h+='<div class="hintline" style="margin-top:14px">'+a.note+'</div>';
+  h+='<div class="next-row"><button class="btn btn-primary" onclick="goHome()">返回主頁</button></div></div>';
+  document.getElementById('screen-analysis').innerHTML=h;
+  showScreen('analysis');
+}
+
+// ===== EXAM MODE (tap-only) =====
+var E=null;
+function sectionMarks(s){
+  if(s.type==='match'){var t=0;s.groups.forEach(function(g){t+=g.left.length*(g.per||s.per)});return t}
+  if(s.type==='classify'){var t2=0;s.groups.forEach(function(g){t2+=g.items.length*(g.per||s.per)});return t2}
+  if(s.type==='venn'){return s.statements.length*s.per}
+  if(s.type==='order'){return s.marks||s.per||0}
+  if(s.type==='punctuation'){var t3=0;s.items.forEach(function(it){t3+=Object.keys(it.answer).length*s.per});return t3}
+  return (s.items?s.items.length*s.per:0);
+}
+function passageHTML(s){
+  return s.passage?'<details class="passage" open><summary>閱讀文章（可收起）</summary><div class="p-body">'+esc(s.passage)+'</div></details>':'';
+}
+function enterPaper(k){
+  E={key:k,paper:PAPERS[k],sec:0,item:0,earned:0,secEarned:{},wrong:[],board:null,mcDone:false,saved:false,retry:null,retryIdx:0,retryDone:false};
+  document.getElementById('tbTitle').textContent=PAPERS[k].title;
+  showScreen('exam');renderPaperIntro();
+}
+function renderPaperIntro(){
+  var p=E.paper,h='';
+  h+='<div class="round-banner">'+p.title+'</div>';
+  h+='<div class="card">';
+  h+='<h2 style="margin-bottom:8px">'+p.sub+'</h2>';
+  h+='<div class="hintline">'+p.note+'</div>';
+  h+='<table class="sec-table">';
+  p.sections.forEach(function(s){h+='<tr><td>('+s.label+') '+s.title+'</td><td>'+sectionMarks(s)+'%</td></tr>';});
+  h+='<tr><td><b>總分</b></td><td><b>'+p.total+'%</b></td></tr></table>';
+  h+='<div class="hint">玩法：全部點選作答。填充、填表、填圖先點答案再點空格；配對先點左項再點右項；排序和 Venn 按指示點選。每節完成後按「下一節」。</div>';
+  h+='<div class="exam-actions"><button class="btn btn-primary" onclick="startPaper()">開始作答</button><button class="btn btn-ghost" onclick="goHome()">返回主頁</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function startPaper(){
+  E.sec=0;E.item=0;E.earned=0;E.secEarned={};E.wrong=[];E.board=null;E.mcDone=false;
+  E.paper.sections.forEach(function(s){(s.items||[]).forEach(shuffleChoice);});
+  renderExam();
+}
+function curSec(){return E.paper.sections[E.sec]}
+function examHeader(){
+  var s=curSec();
+  return '<div class="exam-progress"><span>第 '+(E.sec+1)+' / '+E.paper.sections.length+' 節 · ('+s.label+') '+s.title+'</span><span class="ep-marks">目前得分：'+E.earned+' / '+E.paper.total+'</span></div><div class="round-banner">('+s.label+') '+s.title+' · '+sectionMarks(s)+'%</div>';
+}
+function renderExam(){
+  var s=curSec();
+  if(s.type==='mc')renderExamMC();
+  else if(s.type==='multi')renderExamMulti();
+  else if(s.type==='wordbank')renderWordbank();
+  else if(s.type==='table')renderTable();
+  else if(s.type==='match')renderMatch();
+  else if(s.type==='classify')renderClassify();
+  else if(s.type==='venn')renderVenn();
+  else if(s.type==='order')renderOrder();
+  else if(s.type==='sentence')renderSentence();
+  else if(s.type==='punctuation')renderPunc();
+}
+function renderExamMC(){
+  var s=curSec(),q=s.items[E.item];
+  var h=examHeader()+'<div class="card">';
+  h+=passageHTML(s);
+  if(s.scene)h+='<div class="scene-card">'+s.scene+'</div>';
+  h+='<div class="qhead"><span class="qcount">第 '+(E.item+1)+' / '+s.items.length+' 題</span><span class="tag">'+s.per+'%</span></div>';
+  if(q.pre)h+='<div class="hintline">'+esc(q.pre)+'</div>';
+  h+='<div class="qtext">'+esc(q.q)+'</div>';
+  var letters='ABCD';
+  q.opts.forEach(function(o,i){h+='<button class="opt" onclick="examAnsMC(this,'+i+')"><span class="ltag">'+letters.charAt(i)+'</span><span>'+esc(o)+'</span></button>';});
+  h+='<div class="fb" id="examFb"></div>';
+  h+='<div class="next-row" id="examNextRow" style="display:none"><button class="btn btn-primary" onclick="examNextMC()">'+(E.item+1>=s.items.length?'完成本節 →':'下一題 →')+'</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+  E.mcDone=false;
+}
+function examAnsMC(el,idx){
+  if(E.mcDone)return;
+  E.mcDone=true;
+  var s=curSec(),q=s.items[E.item];
+  var opts=document.querySelectorAll('#screen-exam .opt');
+  opts.forEach(function(o){o.disabled=true});
+  var ok=idx===q.ans;
+  if(ok){el.classList.add('correct');E.earned+=s.per;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+s.per;sndCorrect();}
+  else{el.classList.add('wrong');if(opts[q.ans])opts[q.ans].classList.add('correct');sndWrong();
+    E.wrong.push({type:'mc',q:q.q,opts:q.opts.slice(),ans:q.ans,explain:q.explain||'',passage:s.passage||''});}
+  var fb=document.getElementById('examFb');
+  fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML='<div class="fb-title">'+(ok?'✓ 答對了！':'✗ 答錯了')+'</div>'+(!ok?'正確答案：'+'ABCD'.charAt(q.ans)+'. '+esc(q.opts[q.ans])+'<br>':'')+(q.explain?esc(q.explain):'');
+  document.getElementById('examNextRow').style.display='';
+}
+function examNextMC(){
+  var s=curSec();
+  if(E.item+1<s.items.length){E.item++;renderExamMC();}
+  else examNextSection();
+}
+// --- multi-select ---
+function renderExamMulti(){
+  var s=curSec(),q=s.items[E.item];
+  var h=examHeader()+'<div class="card">';
+  h+=passageHTML(s);
+  if(s.scene)h+='<div class="scene-card">'+s.scene+'</div>';
+  h+='<div class="qhead"><span class="qcount">第 '+(E.item+1)+' / '+s.items.length+' 題</span><span class="tag">多選 · '+s.per+'%</span></div>';
+  if(q.pre)h+='<div class="hintline">'+esc(q.pre)+'</div>';
+  h+='<div class="qtext">'+esc(q.q)+'</div>';
+  E.multiSel=[];E.multiDone=false;
+  q.opts.forEach(function(o,i){h+='<button class="chk" data-i="'+i+'" onclick="examMultiToggle(this,'+i+')"><span class="box"></span><span>'+esc(o)+'</span></button>';});
+  h+='<div class="next-row" id="examMultiSubmit"><button class="btn btn-primary" onclick="examAnsMulti()">提交答案</button></div>';
+  h+='<div class="fb" id="examFb"></div>';
+  h+='<div class="next-row" id="examNextRow" style="display:none"><button class="btn btn-primary" onclick="examNextMulti()">'+(E.item+1>=s.items.length?'完成本節 →':'下一題 →')+'</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function examMultiToggle(el,i){
+  if(E.multiDone)return;
+  var pos=E.multiSel.indexOf(i);
+  if(pos>=0)E.multiSel.splice(pos,1);else E.multiSel.push(i);
+  el.classList.toggle('sel');
+  el.querySelector('.box').textContent=(el.classList.contains('sel')?'✓':'');
+}
+function examAnsMulti(){
+  if(E.multiDone)return;
+  E.multiDone=true;
+  var s=curSec(),q=s.items[E.item],sel=E.multiSel.slice().sort(),ans=q.ans.slice().sort();
+  var ok=sel.length===ans.length&&sel.every(function(v,i){return v===ans[i]});
+  document.querySelectorAll('#screen-exam .chk').forEach(function(el){
+    el.disabled=true;var i=parseInt(el.dataset.i,10);
+    if(q.ans.indexOf(i)>=0)el.classList.add('ok');
+    else if(el.classList.contains('sel'))el.classList.add('no');
+  });
+  var sub=document.getElementById('examMultiSubmit');if(sub)sub.style.display='none';
+  if(ok){E.earned+=s.per;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+s.per;sndCorrect();}
+  else{sndWrong();E.wrong.push({type:'multi',q:q.q,opts:q.opts.slice(),ans:q.ans.slice(),explain:q.explain||'',passage:s.passage||''});}
+  var fb=document.getElementById('examFb');
+  fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML='<div class="fb-title">'+(ok?'✓ 答對了！':'✗ 答錯了')+'</div>'+(!ok?'正確答案：'+q.ans.map(function(i){return q.opts[i]}).join('、')+'<br>':'')+(q.explain?esc(q.explain):'');
+  document.getElementById('examNextRow').style.display='';
+}
+function examNextMulti(){
+  var s=curSec();
+  if(E.item+1<s.items.length){E.item++;renderExamMulti();}
+  else examNextSection();
+}
+// --- sentence reordering ---
+function renderSentence(){
+  if(!E.board)E.board={seq:[],checked:false,msg:''};
+  var s=curSec(),it=s.items[E.item],b=E.board;
+  var h=examHeader()+'<div class="card">';
+  h+='<div class="hint">'+esc(s.intro||'把下面的詞語排成意思通順的句子。')+' 點詞語加入句子，點已選詞語可取消。</div>';
+  h+='<div class="hint">你的句子：</div><div class="sent-seq">';
+  if(!b.seq.length)h+='<span style="color:#7a7fae">未選擇</span>';
+  b.seq.forEach(function(wi,pos){
+    var cls='sent-chip';
+    if(b.checked){var correct=it.answers[0];cls+=(pos<correct.length&&wi===correct[pos]?' ok':' no');}
+    h+='<button class="'+cls+'" onclick="sentenceRemove('+pos+')" '+(b.checked?'disabled':'')+'>'+esc(it.words[wi])+'</button>';
+  });
+  h+='</div>';
+  var remaining=[];
+  it.words.forEach(function(w,i){if(b.seq.indexOf(i)<0)remaining.push(i)});
+  if(remaining.length){
+    h+='<div class="hint">未用的詞語：</div><div class="sent-pool">';
+    remaining.forEach(function(i){h+='<button class="sent-chip" '+(b.checked?'disabled':'')+' onclick="sentenceAdd('+i+')">'+esc(it.words[i])+'</button>';});
+    h+='</div>';
+  }
+  if(b.checked)h+='<div class="hintline">正確句子：'+esc(it.answers[0].map(function(i){return it.words[i]}).join(''))+'</div>';
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSentence()">'+(E.item+1>=s.items.length?'完成本節 →':'下一題 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitSentence()">提交句子</button><button class="btn btn-ghost" onclick="sentenceClear()">清除</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function sentenceAdd(i){var b=E.board;if(b.checked||b.seq.indexOf(i)>=0)return;b.seq.push(i);b.msg='';renderSentence();}
+function sentenceRemove(pos){var b=E.board;if(b.checked)return;b.seq.splice(pos,1);b.msg='';renderSentence();}
+function sentenceClear(){var b=E.board;if(b.checked)return;b.seq=[];b.msg='';renderSentence();}
+function examSubmitSentence(){
+  var s=curSec(),it=s.items[E.item],b=E.board;
+  if(b.seq.length<it.words.length){b.msg='請把全部詞語排好。';renderSentence();return}
+  var got=b.seq.map(function(i){return it.words[i]}).join('');
+  var ok=it.answers.some(function(ans){return ans.map(function(i){return it.words[i]}).join('')===got});
+  var mk=ok?s.per:0;
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  if(!ok)E.wrong.push({type:'sentence',words:it.words.slice(),answers:it.answers.map(function(a){return a.slice()}),explain:it.explain||''});
+  b.checked=true;b.msg='本題得分：'+mk+' / '+s.per+'%';
+  if(ok)sndWin();else sndWrong();
+  renderSentence();
+}
+function examNextSentence(){
+  var s=curSec();
+  if(E.item+1<s.items.length){E.item++;E.board=null;renderSentence();}
+  else examNextSection();
+}
+// --- punctuation ---
+var PUNCT=['，','。','、','：','；','！','？','「','」','（','）'];
+function renderPunc(){
+  if(!E.board)E.board={map:{},pick:null,checked:false,msg:''};
+  var s=curSec(),it=s.items[E.item],b=E.board;
+  var h=examHeader()+'<div class="card">';
+  h+='<div class="hint">'+esc(s.intro||'')+' 點選標點符號，再點選句子中的空格；點已填空格可取回。</div>';
+  h+='<div class="punc-bank">'+PUNCT.map(function(p){return '<button class="punc-chip'+(b.pick===p?' sel':'')+'" '+(b.checked?'disabled':'')+' onclick="puncPick(\''+p+'\')">'+p+'</button>';}).join('')+'</div>';
+  h+='<div class="punc-text">'+puncText(it,b.checked)+'</div>';
+  if(b.checked){
+    var wrongs=[];Object.keys(it.answer).forEach(function(n){if(b.map[n]!==it.answer[n])wrongs.push('第 '+n+' 格應填「'+it.answer[n]+'」');});
+    if(wrongs.length)h+='<div class="hintline">'+wrongs.join('；')+'</div>';
+  }
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextPunc()">'+(E.item+1>=s.items.length?'完成本節 →':'下一題 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitPunc()">提交本節</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function puncText(it,checked){
+  return esc(it.text).replace(/\{(\d+)\}/g,function(m,n){
+    var b=E.board,val=b.map[n];
+    var cls='punc-blank'+(val?' filled':'');
+    if(checked)cls+=(val===it.answer[n]?' ok':' no');
+    return '<span class="'+cls+'" onclick="puncBlank('+n+')">'+(val||'＿')+'</span>';
+  });
+}
+function puncPick(p){var b=E.board;if(b.checked)return;b.pick=(b.pick===p?null:p);b.msg='';renderPunc();}
+function puncBlank(n){var b=E.board;if(b.checked)return;if(b.map[n]){delete b.map[n];b.pick=null;}else if(b.pick){b.map[n]=b.pick;b.pick=null;}b.msg='';renderPunc();}
+function examSubmitPunc(){
+  var s=curSec(),it=s.items[E.item],b=E.board;
+  var missing=false;Object.keys(it.answer).forEach(function(n){if(!b.map[n])missing=true;});
+  if(missing){b.msg='還有空格未填。';renderPunc();return;}
+  var mk=0,wrong=0;
+  Object.keys(it.answer).forEach(function(n){
+    if(b.map[n]===it.answer[n])mk+=s.per;
+    else{wrong++;E.wrong.push({type:'punc',text:it.text,answers:Object.assign({},it.answer),blank:n,correct:it.answer[n]});}
+  });
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本題得分：'+mk+' / '+(Object.keys(it.answer).length*s.per)+'%';
+  if(!wrong)sndWin();else sndWrong();
+  renderPunc();
+}
+function examNextPunc(){
+  var s=curSec();
+  if(E.item+1<s.items.length){E.item++;E.board=null;renderPunc();}
+  else examNextSection();
+}
+function examNextSection(){
+  if(E.sec+1>=E.paper.sections.length){showExamResult();return}
+  E.sec++;E.item=0;E.mcDone=false;E.board=null;renderExam();
+}
+// --- word bank ---
+function renderWordbank(){
+  if(!E.board)E.board={map:{},pick:null,checked:false,msg:''};
+  var s=curSec(),b=E.board,used={};
+  Object.keys(b.map).forEach(function(k){used[b.map[k]]=1});
+  var h=examHeader()+'<div class="card">';
+  if(s.scene)h+='<div class="scene-card">'+s.scene+'</div>';
+  h+='<div class="hint">'+(s.intro||'點選一個詞語，再點選句子中的橫線；點已填的橫線可取回詞語。每個詞語只可用一次。')+'</div>';
+  h+='<div class="bank">'+s.bank.map(function(w,bi){
+    var cls='wb-chip'+(used[bi]?' used':'')+(b.pick===bi?' sel':'');
+    return '<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="wbPick('+bi+')">'+esc(w)+'</button>';
+  }).join('')+'</div>';
+  s.items.forEach(function(it,i){
+    h+='<div class="wb-item"><span class="wb-num">'+(i+1)+'.</span><span>'+wbQuestionHTML(it.q,i);
+    if(b.checked&&b.map[i]!==undefined&&s.bank[b.map[i]]!==it.ans)h+='<span class="wb-ans">正確答案：'+esc(it.ans)+'</span>';
+    h+='</span></div>';
+  });
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitWordbank()">提交本節</button><button class="btn btn-ghost" onclick="wbClear()">清除全部</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function wbQuestionHTML(q,i){
+  var s=curSec(),b=E.board,val=b.map[i];
+  var word=val!==undefined?s.bank[val]:'點此';
+  var cls='wb-blank'+(val!==undefined?' filled':'');
+  if(b.checked&&val!==undefined)cls+=(s.bank[val]===s.items[i].ans?' ok':' no');
+  var parts=esc(q).split('____');
+  return parts[0]+'<span class="'+cls+'" onclick="wbBlank('+i+')">'+esc(word)+'</span>'+(parts[1]||'');
+}
+function wbPick(bi){
+  var b=E.board;if(b.checked)return;
+  var used=false;Object.keys(b.map).forEach(function(k){if(b.map[k]===bi)used=true});
+  if(used)return;
+  b.pick=(b.pick===bi?null:bi);b.msg='';renderWordbank();
+}
+function wbBlank(i){
+  var b=E.board;if(b.checked)return;
+  if(b.map[i]!==undefined){delete b.map[i];b.pick=null;}
+  else if(b.pick!==null){
+    Object.keys(b.map).forEach(function(k){if(b.map[k]===b.pick)delete b.map[k]});
+    b.map[i]=b.pick;b.pick=null;
+  }
+  b.msg='';renderWordbank();
+}
+function wbClear(){
+  var b=E.board;if(b.checked)return;
+  b.map={};b.pick=null;b.msg='';renderWordbank();
+}
+function examSubmitWordbank(){
+  var s=curSec(),b=E.board;
+  if(Object.keys(b.map).length<s.items.length){b.msg='還有橫線未填，請先填滿全部 '+s.items.length+' 條。';renderWordbank();return}
+  var correct=0;
+  s.items.forEach(function(it,i){
+    var v=b.map[i],got=v!==undefined?s.bank[v]:'';
+    if(got===it.ans)correct++;
+    else E.wrong.push({type:'wb',q:it.q,correct:it.ans,bank:s.bank.slice()});
+  });
+  var mk=correct*s.per;
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  if(correct===s.items.length)sndWin();else sndWrong();
+  renderWordbank();
+}
+// --- table fill ---
+function renderTable(){
+  if(!E.board)E.board={map:{},pick:null,checked:false,msg:''};
+  var s=curSec(),b=E.board,used={};
+  Object.keys(b.map).forEach(function(k){used[b.map[k]]=1});
+  var letters='ABCDE';
+  var h=examHeader()+'<div class="card">';
+  if(s.scene)h+='<div class="scene-card">'+s.scene+'</div>';
+  h+='<div class="hint">'+(s.intro||'點選一個答案，再點選表格內的橫線；每個答案只可用一次。')+'</div>';
+  h+='<div class="bank">'+s.bank.map(function(w,bi){
+    var cls='wb-chip'+(used[bi]?' used':'')+(b.pick===bi?' sel':'');
+    return '<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="tablePick('+bi+')"><span class="tb-letter">'+letters.charAt(bi)+'</span>'+esc(w)+'</button>';
+  }).join('')+'</div>';
+  h+='<table class="exam-table"><tr><th>'+esc(s.columns[0])+'</th><th>'+esc(s.columns[1])+'</th></tr>';
+  s.items.forEach(function(it,i){
+    var val=b.map[i];
+    var word=val!==undefined?s.bank[val]:'點此選擇';
+    var cls='tb-blank'+(val!==undefined?' filled':'');
+    if(b.checked&&val!==undefined)cls+=(s.bank[val]===it.ans?' ok':' no');
+    h+='<tr><td>'+esc(it.left)+'</td><td><span class="'+cls+'" onclick="tableBlank('+i+')">'+esc(word)+'</span>';
+    if(b.checked&&val!==undefined&&s.bank[val]!==it.ans)h+='<div class="wb-ans">正確答案：'+esc(it.ans)+'</div>';
+    h+='</td></tr>';
+  });
+  h+='</table>';
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitTable()">提交本節</button><button class="btn btn-ghost" onclick="tableClear()">清除全部</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function tablePick(bi){
+  var b=E.board;if(b.checked)return;
+  var used=false;Object.keys(b.map).forEach(function(k){if(b.map[k]===bi)used=true});
+  if(used)return;
+  b.pick=(b.pick===bi?null:bi);b.msg='';renderTable();
+}
+function tableBlank(i){
+  var b=E.board;if(b.checked)return;
+  if(b.map[i]!==undefined){delete b.map[i];b.pick=null;}
+  else if(b.pick!==null){
+    Object.keys(b.map).forEach(function(k){if(b.map[k]===b.pick)delete b.map[k]});
+    b.map[i]=b.pick;b.pick=null;
+  }
+  b.msg='';renderTable();
+}
+function tableClear(){var b=E.board;if(b.checked)return;b.map={};b.pick=null;b.msg='';renderTable();}
+function examSubmitTable(){
+  var s=curSec(),b=E.board;
+  if(Object.keys(b.map).length<s.items.length){b.msg='還有橫線未填，請先填滿全部 '+s.items.length+' 條。';renderTable();return}
+  var correct=0;
+  s.items.forEach(function(it,i){
+    var v=b.map[i],got=v!==undefined?s.bank[v]:'';
+    if(got===it.ans)correct++;
+    else E.wrong.push({type:'wb',q:it.left+' → ____',correct:it.ans,bank:s.bank.slice()});
+  });
+  var mk=correct*s.per;
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  if(correct===s.items.length)sndWin();else sndWrong();
+  renderTable();
+}
+
+// --- matching ---
+function renderMatch(){
+  if(!E.board)E.board={map:{},sel:null,checked:false,msg:''};
+  var s=curSec(),b=E.board,letters='ABCDE';
+  var h=examHeader()+'<div class="card"><div class="hint">點選左邊的項目，再點選右邊的答案。點已配對的左項可重新選擇。</div>';
+  s.groups.forEach(function(grp,gi){
+    h+='<div class="mgroup"><h4>'+esc(grp.title)+'</h4><div class="mgrid">';
+    h+='<div><div class="mcol-title">項目</div>';
+    grp.left.forEach(function(l,li){
+      var key=gi+'_'+li,r=b.map[key],cls='mcell';
+      if(b.sel===key)cls+=' sel';
+      if(b.checked&&r!==undefined)cls+=(r===grp.answers[li]?' ok':' no');
+      h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="matchPick('+gi+','+li+')">'+esc(l)+'<span class="pair">'+(r!==undefined?'('+letters.charAt(r)+')':'')+'</span></button>';
+      if(b.checked&&r!==grp.answers[li])h+='<span class="wb-ans">正確：'+letters.charAt(grp.answers[li])+'</span>';
+    });
+    h+='</div><div><div class="mcol-title">選項</div>';
+    grp.right.forEach(function(r,ri){
+      h+='<button class="mcell" '+(b.checked?'disabled':'')+' onclick="matchRight('+gi+','+ri+')"><span class="pair" style="float:left;margin-right:8px">'+letters.charAt(ri)+'</span>'+esc(r)+'</button>';
+    });
+    h+='</div></div></div>';
+  });
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitMatch()">提交本節</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function matchPick(gi,li){
+  var b=E.board;if(b.checked)return;
+  var key=gi+'_'+li;
+  if(b.map[key]!==undefined)delete b.map[key];
+  b.sel=(b.sel===key?null:key);b.msg='';renderMatch();
+}
+function matchRight(gi,ri){
+  var b=E.board;if(b.checked||!b.sel)return;
+  var parts=b.sel.split('_');
+  if(parseInt(parts[0],10)!==gi){b.msg='請先點選同一組左邊的項目。';renderMatch();return}
+  b.map[b.sel]=ri;b.sel=null;b.msg='';renderMatch();
+}
+function examSubmitMatch(){
+  var s=curSec(),b=E.board,mk=0;
+  s.groups.forEach(function(grp,gi){
+    var per=grp.per||s.per;
+    grp.left.forEach(function(l,li){
+      var key=gi+'_'+li,r=b.map[key];
+      if(r===grp.answers[li])mk+=per;
+      else E.wrong.push({type:'match',left:l,right:grp.right.slice(),ans:grp.answers[li]});
+    });
+  });
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  sndWin();renderMatch();
+}
+// --- classify / venn-style board ---
+function renderClassify(){
+  if(!E.board)E.board={map:{},sel:null,checked:false,msg:''};
+  var s=curSec(),b=E.board;
+  var h=examHeader()+'<div class="card"><div class="hint">點選一個項目，再點選所屬類別；點已放入類別的項目可重新選擇。</div>';
+  s.groups.forEach(function(grp,gi){
+    h+='<div class="mgroup"><h4>'+esc(grp.title)+'</h4>';
+    var pool=[];
+    grp.items.forEach(function(it,ii){if(b.map[gi+'_'+ii]===undefined)pool.push(it);});
+    h+='<div class="pool">';
+    grp.items.forEach(function(it,ii){
+      if(b.map[gi+'_'+ii]!==undefined)return;
+      var cls='citem'+(b.sel===gi+'_'+ii?' sel':'');
+      h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="clsPick('+gi+','+ii+')">'+it.e+' '+esc(it.t)+'</button>';
+    });
+    h+='</div>';
+    h+='<div class="catwrap">';
+    grp.cats.forEach(function(cat,ci){
+      h+='<div class="catbox" onclick="clsDrop('+gi+','+ci+')"><h4>'+esc(cat)+'</h4><div class="cat-items">';
+      grp.items.forEach(function(it,ii){
+        if(b.map[gi+'_'+ii]!==ci)return;
+        var cls='citem';
+        if(b.checked)cls+=(it.ans===ci?' ok':' no');
+        h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="event.stopPropagation();clsPick('+gi+','+ii+')">'+it.e+' '+esc(it.t)+'</button>';
+      });
+      h+='</div></div>';
+    });
+    h+='</div></div>';
+  });
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitClassify()">提交本節</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function clsPick(gi,ii){
+  var b=E.board;if(b.checked)return;
+  var key=gi+'_'+ii;
+  if(b.map[key]!==undefined)delete b.map[key];
+  b.sel=(b.sel===key?null:key);b.msg='';renderClassify();
+}
+function clsDrop(gi,ci){
+  var b=E.board;if(b.checked||!b.sel)return;
+  var parts=b.sel.split('_');
+  if(parseInt(parts[0],10)!==gi){b.msg='請先點選同一組的項目。';renderClassify();return}
+  b.map[b.sel]=ci;b.sel=null;b.msg='';renderClassify();
+}
+function examSubmitClassify(){
+  var s=curSec(),b=E.board,mk=0;
+  s.groups.forEach(function(grp,gi){
+    var per=grp.per||s.per;
+    grp.items.forEach(function(it,ii){
+      var ci=b.map[gi+'_'+ii];
+      if(ci===it.ans)mk+=per;
+      else E.wrong.push({type:'cls',item:it.t,cats:grp.cats.slice(),ans:it.ans});
+    });
+  });
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  sndWin();renderClassify();
+}
+// --- venn sorting ---
+function vennLabels(){var s=curSec();return [s.leftTitle,'兩者相同',s.rightTitle]}
+function renderVenn(){
+  if(!E.board)E.board={map:{},sel:null,checked:false,msg:''};
+  var s=curSec(),b=E.board,labels=vennLabels(),zones=['left','both','right'];
+  var h=examHeader()+'<div class="card"><div class="hint">'+esc(s.intro||'')+'<br>先點選一句描述，再點選下方所屬區域；點已放入區域的描述可重新選擇。</div>';
+  var pool=[];
+  s.statements.forEach(function(st,si){if(b.map[si]===undefined)pool.push(si)});
+  if(pool.length){
+    h+='<div class="hint">未分類（先點選一句）：</div><div class="pool">';
+    pool.forEach(function(si){h+='<button class="vchip '+(b.sel===si?'sel':'')+'" '+(b.checked?'disabled':'')+' onclick="vennPick('+si+')">'+esc(s.statements[si])+'</button>';});
+    h+='</div>';
+  }
+  h+='<div class="vennzones">';
+  zones.forEach(function(z,zi){
+    h+='<div class="vzone" onclick="vennDrop(\''+z+'\')"><h4>'+esc(labels[zi])+'</h4>';
+    s.statements.forEach(function(st,si){
+      if(b.map[si]!==z)return;
+      var cls='vchip';
+      if(b.checked)cls+=(s.answers[si]===z?' ok':' no');
+      h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="event.stopPropagation();vennPick('+si+')">'+esc(st)+'</button>';
+    });
+    h+='</div>';
+  });
+  h+='</div>';
+  if(b.checked){
+    h+='<div class="hintline">正確答案：';
+    s.statements.forEach(function(st,si){var li={left:0,both:1,right:2}[s.answers[si]];h+='<br>'+esc(st)+' → '+esc(labels[li]);});
+    h+='</div>';
+  }
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitVenn()">提交本節</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function vennPick(si){
+  var b=E.board;if(b.checked)return;
+  if(b.map[si]!==undefined)delete b.map[si];
+  b.sel=(b.sel===si?null:si);b.msg='';renderVenn();
+}
+function vennDrop(z){
+  var b=E.board;if(b.checked||b.sel===null)return;
+  b.map[b.sel]=z;b.sel=null;b.msg='';renderVenn();
+}
+function examSubmitVenn(){
+  var s=curSec(),b=E.board,labels=vennLabels(),mk=0;
+  s.statements.forEach(function(st,si){
+    if(b.map[si]===s.answers[si])mk+=s.per;
+    else E.wrong.push({type:'venn',statement:st,labels:labels.slice(),ans:{left:0,both:1,right:2}[s.answers[si]]});
+  });
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  sndWin();renderVenn();
+}
+// --- ordering ---
+function renderOrder(){
+  if(!E.board)E.board={seq:[],checked:false,msg:''};
+  var s=curSec(),b=E.board;
+  var h=examHeader()+'<div class="card">'+passageHTML(s)+'<div class="hint">'+esc(s.intro||'')+'<br>點選項目，依先後次序排列；點已選的項目可取消。</div>';
+  h+='<div class="hint">你的次序：</div><div class="order-seq">';
+  if(b.seq.length===0)h+='<span style="color:#7a7fae;font-weight:700">未選擇</span>';
+  b.seq.forEach(function(idx,pos){
+    var cls='ord-chip';
+    if(b.checked)cls+=(pos<s.answer.length&&idx===s.answer[pos]?' ok':' no');
+    h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="orderRemove('+pos+')"><span class="ord-num">'+(pos+1)+'</span>'+String.fromCharCode(65+idx)+'. '+esc(s.items[idx])+'</button>';
+  });
+  h+='</div>';
+  var remaining=[];
+  s.items.forEach(function(t,i){if(b.seq.indexOf(i)<0)remaining.push(i)});
+  if(remaining.length){
+    h+='<div class="hint">未選擇的項目：</div><div class="ord-pool">';
+    remaining.forEach(function(i){h+='<button class="ord-chip" '+(b.checked?'disabled':'')+' onclick="orderAdd('+i+')"><b>'+String.fromCharCode(65+i)+'.</b> '+esc(s.items[i])+'</button>';});
+    h+='</div>';
+  }
+  if(b.checked)h+='<div class="hintline">正確次序：'+s.answer.map(function(i){return String.fromCharCode(65+i)}).join(' → ')+'</div>';
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitOrder()">提交本節</button><button class="btn btn-ghost" onclick="orderClear()">清除</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function orderAdd(i){var b=E.board;if(b.checked||b.seq.indexOf(i)>=0)return;b.seq.push(i);b.msg='';renderOrder();}
+function orderRemove(pos){var b=E.board;if(b.checked)return;b.seq.splice(pos,1);b.msg='';renderOrder();}
+function orderClear(){var b=E.board;if(b.checked)return;b.seq=[];b.msg='';renderOrder();}
+function examSubmitOrder(){
+  var s=curSec(),b=E.board;
+  if(b.seq.length<s.items.length){b.msg='請把全部 '+s.items.length+' 項排列好。';renderOrder();return}
+  var ok=b.seq.join(',')===s.answer.join(',');
+  var mk=ok?(s.marks||s.per||0):0;
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  if(!ok)E.wrong.push({type:'order',items:s.items.slice(),answer:s.answer.slice()});
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  if(ok)sndWin();else sndWrong();
+  renderOrder();
+}
+// --- exam result ---
+function wrongHTML(w){
+  var h='<div class="wrong-item">';
+  if(w.type==='mc')h+='<b>'+esc(w.q)+'</b><br>正確答案：'+'ABCD'.charAt(w.ans)+'. '+esc(w.opts[w.ans])+(w.explain?'<br>'+esc(w.explain):'');
+  else if(w.type==='wb')h+='<b>'+esc(w.q)+'</b><br>正確答案：'+esc(w.correct);
+  else if(w.type==='match')h+='<b>'+esc(w.left)+' 對應？</b><br>正確答案：'+esc(w.right[w.ans]);
+  else if(w.type==='cls')h+='<b>'+esc(w.item)+' 屬於哪一類？</b><br>正確答案：'+esc(w.cats[w.ans]);
+  else if(w.type==='venn')h+='<b>'+esc(w.statement)+'</b><br>正確答案：'+esc(w.labels[w.ans]);
+  else if(w.type==='order')h+='<b>正確的先後次序：</b><br>'+w.answer.map(function(i){return String.fromCharCode(65+i)+'. '+esc(w.items[i])}).join('<br>');
+  else if(w.type==='multi')h+='<b>'+esc(w.q)+'</b><br>正確答案：'+w.ans.map(function(i){return esc(w.opts[i])}).join('、')+(w.explain?'<br>'+esc(w.explain):'');
+  else if(w.type==='sentence')h+='<b>正確句子：</b><br>'+esc(w.answers[0].map(function(i){return w.words[i]}).join(''));
+  else if(w.type==='punc'){
+    var disp=w.text.replace(/\{(\d+)\}/g,function(m,n){return n===String(w.blank)?'（　）':w.answers[n];});
+    h+='<b>'+esc(disp)+'</b><br>正確標點：'+esc(w.correct);
+  }
+  h+='</div>';return h;
+}
+function showExamResult(){
+  var p=E.paper,tot=p.total,earned=E.earned,pct=Math.round(earned/tot*100);
+  var stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  if(!E.saved){var prev=S.stars[p.id]||0;if(stars>prev)S.stars[p.id]=stars;saveProgress();E.saved=true;sndWin();confetti();}
+  var starH='';for(var i=0;i<3;i++)starH+='<span class="'+(i<stars?'got':'no')+'">★</span>';
+  var msg=stars===3?'太棒了！幾乎全對！🎉':stars===2?'做得很好！繼續努力！👏':stars===1?'不錯！再試一次可以更好！💪':'別灰心，多練習就會進步！💪';
+  var h='<h2>'+p.title+' — 完成！</h2>';
+  h+='<div class="bigscore">'+earned+' / '+tot+'</div>';
+  h+='<div class="rsub">得分率：'+pct+'%</div>';
+  h+='<div class="rstars">'+starH+'</div><div class="rmsg">'+msg+'</div>';
+  h+='<table class="sec-table">';
+  p.sections.forEach(function(s,i){h+='<tr><td>('+s.label+') '+s.title+'</td><td>'+(E.secEarned[i]||0)+' / '+sectionMarks(s)+'</td></tr>';});
+  h+='</table>';
+  if(E.wrong.length){
+    h+='<div style="text-align:left;margin-top:14px"><h3 style="margin-bottom:8px">錯題回顧</h3>';
+    E.wrong.forEach(function(w){h+=wrongHTML(w);});
+    h+='</div>';
+  }else{h+='<div class="reward">全部答對，太厲害了！</div>';}
+  h+='<div class="rbtns"><button class="btn btn-primary" onclick="goHome()">返回主頁</button>';
+  h+='<button class="btn btn-ghost" onclick="enterPaper(\''+E.key+'\')">再挑戰一次</button>';
+  if(E.wrong.length)h+='<button class="btn btn-gold" onclick="retryWrong()">練錯題 ('+E.wrong.length+')</button>';
+  h+='</div>';
+  document.getElementById('examResultBox').innerHTML=h;
+  showScreen('exam-result');
+}
+// --- retry wrong questions ---
+function buildOptions(correct,pool){
+  var opts=[correct],rest=shuffle(pool.filter(function(x){return x!==correct}));
+  for(var i=0;i<rest.length&&opts.length<4;i++)opts.push(rest[i]);
+  shuffle(opts);
+  return {opts:opts,ans:opts.indexOf(correct)};
+}
+function retryWrong(){
+  var qs=[];
+  E.wrong.forEach(function(w){
+    if(w.type==='mc'){qs.push({q:w.q,opts:w.opts.slice(),ans:w.ans,explain:w.explain,passage:w.passage||''});}
+    else if(w.type==='wb'){var o1=buildOptions(w.correct,w.bank);qs.push({q:w.q,opts:o1.opts,ans:o1.ans,explain:'正確答案：'+w.correct});}
+    else if(w.type==='match'){var o2=buildOptions(w.right[w.ans],w.right);qs.push({q:w.left+' 對應哪一項？',opts:o2.opts,ans:o2.ans,explain:'正確答案：'+w.right[w.ans]});}
+    else if(w.type==='cls'){var o3=buildOptions(w.cats[w.ans],w.cats);qs.push({q:w.item+' 屬於哪一類？',opts:o3.opts,ans:o3.ans,explain:'正確答案：'+w.cats[w.ans]});}
+    else if(w.type==='venn'){var o4=buildOptions(w.labels[w.ans],w.labels);qs.push({q:w.statement+' 屬於哪個區域？',opts:o4.opts,ans:o4.ans,explain:'正確答案：'+w.labels[w.ans]});}
+    else if(w.type==='order'){
+      var correct=w.answer.map(function(i){return String.fromCharCode(65+i)}).join(' → ');
+      var opts=[correct],guard=0;
+      while(opts.length<4&&guard++<60){
+        var perm=shuffle(w.items.map(function(_,i){return i}));
+        var lab=perm.map(function(i){return String.fromCharCode(65+i)}).join(' → ');
+        if(opts.indexOf(lab)<0)opts.push(lab);
+      }
+      shuffle(opts);
+      qs.push({q:'正確的先後次序是？（'+w.items.map(function(t,i){return String.fromCharCode(65+i)+'. '+t}).join('；')+'）',opts:opts,ans:opts.indexOf(correct),explain:'正確次序：'+correct});
+    }
+    else if(w.type==='multi'){
+      var correct2=w.opts[w.ans[0]];
+      var pool2=w.opts.filter(function(o,i){return w.ans.indexOf(i)<0});
+      var o5=buildOptions(correct2,pool2);
+      qs.push({q:'以下哪一項是正確答案之一？',opts:o5.opts,ans:o5.ans,explain:'正確答案包括：'+w.ans.map(function(i){return w.opts[i]}).join('、'),passage:w.passage||''});
+    }
+    else if(w.type==='sentence'){
+      var correct3=w.answers[0].map(function(i){return w.words[i]}).join('');
+      var opts3=[correct3],guard3=0;
+      while(opts3.length<4&&guard3++<80){
+        var p3=shuffle(w.words.slice()).join('');
+        if(opts3.indexOf(p3)<0)opts3.push(p3);
+      }
+      shuffle(opts3);
+      qs.push({q:'以下哪一句是正確的句子？',opts:opts3,ans:opts3.indexOf(correct3),explain:'正確句子：'+correct3});
+    }
+    else if(w.type==='punc'){
+      var disp=(w.text||'').replace(/\{(\d+)\}/g,function(m,n){return n===String(w.blank)?'（　）':w.answers[n];});
+      var o6=buildOptions(w.correct,PUNCT);
+      qs.push({q:'在以下句子的空格應填甚麼標點？'+disp,opts:o6.opts,ans:o6.ans,explain:'正確答案：'+w.correct});
+    }
+  });
+  qs.forEach(shuffleChoice);
+  E.retry=qs;E.retryIdx=0;E.retryAnsDone=false;
+  showScreen('exam');renderRetry();
+}
+function renderRetry(){
+  if(E.retryIdx>=E.retry.length){renderRetryDone();return}
+  var q=E.retry[E.retryIdx];
+  var h='<div class="exam-progress"><span>錯題再練 '+(E.retryIdx+1)+' / '+E.retry.length+'</span><span class="ep-marks">點選答案</span></div>';
+  h+='<div class="card">';
+  if(q.passage)h+='<details class="passage" open><summary>閱讀文章（可收起）</summary><div class="p-body">'+esc(q.passage)+'</div></details>';
+  h+='<div class="qtext">'+esc(q.q)+'</div>';
+  var letters='ABCD';
+  q.opts.forEach(function(o,i){h+='<button class="opt" onclick="retryAns(this,'+i+')"><span class="ltag">'+letters.charAt(i)+'</span><span>'+esc(o)+'</span></button>';});
+  h+='<div class="fb" id="retryFb"></div><div class="next-row" id="retryNextRow" style="display:none"><button class="btn btn-primary" onclick="retryNext()">'+(E.retryIdx+1>=E.retry.length?'完成 →':'下一題 →')+'</button></div></div>';
+  document.getElementById('screen-exam').innerHTML=h;
+  E.retryAnsDone=false;
+}
+function retryAns(el,idx){
+  if(E.retryAnsDone)return;
+  E.retryAnsDone=true;
+  var q=E.retry[E.retryIdx],opts=document.querySelectorAll('#screen-exam .opt');
+  opts.forEach(function(o){o.disabled=true});
+  var ok=idx===q.ans;
+  if(ok){el.classList.add('correct');sndCorrect();}else{el.classList.add('wrong');if(opts[q.ans])opts[q.ans].classList.add('correct');sndWrong();}
+  var fb=document.getElementById('retryFb');
+  fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML='<div class="fb-title">'+(ok?'✓ 答對了！':'✗ 再記一次')+'</div>'+(ok?'':('正確答案：'+'ABCD'.charAt(q.ans)+'. '+esc(q.opts[q.ans])+'<br>'))+(q.explain?esc(q.explain):'');
+  document.getElementById('retryNextRow').style.display='';
+}
+function retryNext(){E.retryIdx++;renderRetry();}
+function renderRetryDone(){
+  var h='<div class="round-banner">錯題再練完成！</div><div class="card result-hero"><h2>💪 温故知新，做得很好！</h2><p class="rsub">你已經把錯題再練一次，記得看清楚正確答案。</p><div class="rbtns"><button class="btn btn-primary" onclick="showScreen(\'exam-result\')">返回成績表</button><button class="btn btn-ghost" onclick="goHome()">返回主頁</button></div></div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+
+// UTILS
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function shuffleChoice(q){
+  if(!q||!q.opts||q.ans===undefined)return;
+  var pairs=q.opts.map(function(o,i){return {o:o,i:i}});
+  shuffle(pairs);
+  var old=q.ans;
+  q.opts=pairs.map(function(p){return p.o});
+  if(Object.prototype.toString.call(old)==='[object Array]'){
+    q.ans=old.map(function(a){
+      for(var i=0;i<pairs.length;i++){if(pairs[i].i===a)return i;}
+      return -1;
+    }).sort(function(a,b){return a-b});
+  }else{
+    for(var j=0;j<pairs.length;j++){if(pairs[j].i===old){q.ans=j;break;}}
+  }
+}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function typeLabel(t){return{mc:'選擇題',tf:'是非題',fill:'填充題',multi:'多選題'}[t]||t}
+function resetAll(){if(confirm('確定要重設所有進度嗎？')){S.stars={};saveProgress();renderHome();totalStars()}}
+
+// INIT
+loadProgress();setMode('single');renderHome();showScreen('home');
+</script>
+<script>
+(function(){
+  var PWD='yau';
+  var ls=document.getElementById('lockScreen');
+  var app=document.getElementById('app');
+  var inp=document.getElementById('pwdInput');
+  var btn=document.getElementById('pwdBtn');
+  var err=document.getElementById('pwdErr');
+  function unlock(){
+    var v=inp.value.trim();
+    if(v===PWD){
+      ls.style.display='none';
+      app.style.display='';
+    }else{
+      err.style.display='';
+      inp.value='';
+      inp.focus();
+    }
+  }
+  btn.addEventListener('click',unlock);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});
+  inp.focus();
+})();
+</script>
+</body>
+</html>
