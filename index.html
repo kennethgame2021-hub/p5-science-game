@@ -1573,22 +1573,27 @@ loadProgress();setMode('single');renderHome();showScreen('home');
 <script>
 (function(){
   var PWD='yau';
+  var HUB_HASH='#lg=4f27f717';
+  var SESSION_KEY='lg-game-auth';
   var ls=document.getElementById('lockScreen');
   var app=document.getElementById('app');
   var inp=document.getElementById('pwdInput');
   var btn=document.getElementById('pwdBtn');
   var err=document.getElementById('pwdErr');
-  function unlock(){
-    var v=inp.value.trim();
-    if(v===PWD){
-      ls.style.display='none';
-      app.style.display='';
-    }else{
-      err.style.display='';
-      inp.value='';
-      inp.focus();
+  function rememberOpen(){try{sessionStorage.setItem(SESSION_KEY,'granted')}catch(e){}}
+  function isOpen(){try{return sessionStorage.getItem(SESSION_KEY)==='granted'}catch(e){return false}}
+  function showApp(){ls.style.display='none';app.style.display=''}
+  function cleanHash(){
+    if(location.hash===HUB_HASH&&history.replaceState){
+      history.replaceState(null,'',location.pathname+location.search);
     }
   }
+  function unlock(){
+    var v=inp.value.trim();
+    if(v===PWD){rememberOpen();cleanHash();showApp()}
+    else{err.style.display='';inp.value='';inp.focus()}
+  }
+  if(isOpen()||location.hash===HUB_HASH){rememberOpen();cleanHash();showApp();return}
   btn.addEventListener('click',unlock);
   inp.addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});
   inp.focus();
