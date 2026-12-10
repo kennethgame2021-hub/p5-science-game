@@ -243,7 +243,22 @@ body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,san
 .tb-blank.ok{border-color:#06d6a0;background:#e9fbf7;color:#0b7d6f}
 .tb-blank.no{border-color:#ef476f;background:#ffe9ef;color:#a0244a}
 .tb-letter{display:inline-block;background:#6c5ce7;color:#fff;border-radius:8px;padding:1px 7px;font-size:.8rem;font-weight:900;margin-right:6px}
-@media(max-width:620px){.vennzones{grid-template-columns:1fr}.mgrid,.catwrap{gap:8px}.mcell,.citem{font-size:.92rem;padding:8px}.vchip{font-size:.92rem}.hero h1{font-size:1.45rem}.qtext{font-size:1.15rem}.passage{max-height:280px}.punc-text{font-size:1.05rem}.tbl th,.tbl td{font-size:.85rem;padding:8px 5px}.exam-table th,.exam-table td{font-size:.9rem;padding:7px 6px}.tb-blank{min-width:96px}}
+.report{background:#fff;border:3px solid #d8ccff;border-radius:22px;padding:18px 16px;margin-top:16px;text-align:left;box-shadow:0 6px 18px rgba(90,90,160,.08)}
+.report h3{font-size:1.12rem;margin:14px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.report .rep-sub{color:#7a7fae;font-weight:700;line-height:1.7;font-size:.95rem}
+.skill-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:2px dashed #eeeaff}
+.skill-name{font-weight:900;flex:1;min-width:130px}
+.skill-pill{font-weight:900;font-size:.9rem;padding:4px 12px;border-radius:999px;background:#e9fbf7;color:#0b7d6f;white-space:nowrap}
+.skill-pill.weak{background:#fff3d6;color:#b07d00}
+.advice{background:#fff7e0;border:2px solid #ffd76b;border-radius:16px;padding:12px 14px;margin:10px 0;line-height:1.8;font-weight:700;color:#6b5200}
+.advice ul{margin:6px 0 0 20px}
+.review-tip{background:#f8f5ff;border:2px solid #e2d9ff;border-radius:14px;padding:10px 14px;margin:8px 0;line-height:1.8;font-size:.95rem}
+.review-tip summary{cursor:pointer;font-weight:900;color:#6c5ce7}
+.weak-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.weak-chip{background:#ffe9ef;border:2px solid #ffd1de;color:#a0244a;font-weight:900;border-radius:999px;padding:4px 12px;font-size:.9rem}
+.report .wrong-item{text-align:left}
+.practice-done .bigscore{font-size:2.6rem}
+@media(max-width:620px){.vennzones{grid-template-columns:1fr}.mgrid,.catwrap{gap:8px}.mcell,.citem{font-size:.92rem;padding:8px}.vchip{font-size:.92rem}.hero h1{font-size:1.45rem}.qtext{font-size:1.15rem}.passage{max-height:280px}.punc-text{font-size:1.05rem}.tbl th,.tbl td{font-size:.85rem;padding:8px 5px}.exam-table th,.exam-table td{font-size:.9rem;padding:7px 6px}.tb-blank{min-width:96px}.report{padding:14px}.skill-name{min-width:100px}}
 </style>
 </head>
 <body>
@@ -294,7 +309,7 @@ body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,san
     <p>從第一段考的 9 節題型，推理第二段考（第5–7課）的出題方向，附每節答題技巧。</p>
     <button class="btn btn-gold" onclick="showAnalysis()">查看分析與答題技巧</button>
   </div>
-  <div class="footer-note">玩法：先看「溫習小錦囊」，再答題。答錯時會顯示解說，溫故知新！<br>每完成一單元獲 1 顆星；小測和模擬卷按分數換星。<br>全部答案點選作答，小朋友不用輸入中文。</div>
+  <div class="footer-note">玩法：先看「溫習小錦囊」，再答題。完成後看「學習報告」，按「立即加強練習」針對弱點再做相關題目。<br>每完成一單元獲 1 顆星；小測和模擬卷按分數換星。<br>全部答案點選作答，小朋友不用輸入中文。</div>
 </div>
 
 <div id="screen-review" class="screen">
@@ -305,10 +320,11 @@ body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,san
     <span class="fcount" id="revCount">1 / 1</span>
     <button class="btn btn-ghost" onclick="revNav(1)">下一張</button>
   </div>
-  <div class="next-row"><button class="btn btn-primary" onclick="startRounds()">開始答題！</button></div>
+  <div class="next-row"><button class="btn btn-primary" id="reviewNextBtn" onclick="startRounds()">開始答題！</button></div>
 </div>
 
 <div id="screen-quiz" class="screen"></div>
+<div id="screen-practice" class="screen"></div>
 <div id="screen-match" class="screen"></div>
 <div id="screen-order" class="screen"></div>
 <div id="screen-exam" class="screen"></div>
@@ -444,6 +460,86 @@ questions:[]
 }
 };
 
+// ===== Summary Enhancement: skills, tags and related practice =====
+var SKILLS={
+ microObserve:{name:'微生物與觀察',tip:'微生物十分細小，要用顯微鏡觀察；牠們幾乎無處不在。'},
+ microTypes:{name:'微生物分類',tip:'分辨病毒、細菌、真菌和藻類的特徵，例如病毒必須依靠其他生物繁殖。'},
+ microRoles:{name:'微生物的作用',tip:'微生物可作分解者、生產者，也能用來製麵包、藥物和處理污水。'},
+ microHealth:{name:'微生物與健康',tip:'有些微生物會致病；抗生素只治細菌感染，不可自行服用或濫用。'},
+ pollution:{name:'污染類型與來源',tip:'分辨空氣、噪音、固體廢物和水污染的來源，並留意日常防護。'},
+ monitoring:{name:'環境監測科技',tip:'智慧燈柱、斑馬魚系統、聲學相機和衛星都可監測污染，科技有助保護環境。'},
+ sustainability:{name:'可持續發展與氣候變化',tip:'可持續發展是在滿足現在需要的同時，不損害下一代的需要；留意氣候變化影響。'},
+ ecology:{name:'生態安全與綠色生活',tip:'保護濕地、生物多樣性和綠色運輸，實踐綠色生活，維護生態安全。'},
+ sciTech:{name:'科學與科技',tip:'科學研究自然規律，科技應用科學知識解決問題。'},
+ techPush:{name:'科技與科學互相推動',tip:'科學發現促進科技發展，科技發展亦推動科學研究，例如疫苗和光纖。'},
+ aiDataIot:{name:'人工智能、大數據與物聯網',tip:'分辨 AI、大數據和物聯網的特點和應用，例如智能家居和交通管理。'},
+ techImpact:{name:'創新科技的影響',tip:'創新科技可提升效率，也可能帶來私隱和就業等問題，要正確使用。'}
+};
+var TAGS={
+ u5:['microObserve','microTypes','microTypes','microTypes','microTypes','microTypes','microRoles','microRoles','microRoles','microRoles','microHealth','microHealth','microTypes','microTypes','microTypes','microHealth','microHealth','microHealth','microHealth','microObserve','microHealth','microHealth'],
+ u6:['pollution','pollution','pollution','pollution','pollution','monitoring','monitoring','monitoring','monitoring','monitoring','monitoring','sustainability','sustainability','sustainability','sustainability','sustainability','sustainability','ecology','ecology','ecology','ecology','ecology','ecology','ecology'],
+ u7:['sciTech','sciTech','techPush','techPush','techPush','techPush','techPush','techPush','aiDataIot','aiDataIot','aiDataIot','aiDataIot','aiDataIot','aiDataIot','aiDataIot','aiDataIot','aiDataIot','aiDataIot','techImpact','techImpact','techPush','techImpact']
+};
+Object.keys(TAGS).forEach(function(k){DATA[k].questions.forEach(function(q,i){q.skill=TAGS[k][i]})});
+var SKILL_REVIEW={
+ u5:{microObserve:0,microTypes:1,microRoles:2,microHealth:3},
+ u6:{pollution:0,monitoring:1,sustainability:2,ecology:3},
+ u7:{sciTech:0,techPush:1,aiDataIot:2,techImpact:3}
+};
+Object.keys(SKILL_REVIEW).forEach(function(k){DATA[k].skillReview=SKILL_REVIEW[k]});
+function PMC(q,o,a,e,s){return{type:'mc',q:q,opts:o,ans:a,explain:e,skill:s}}
+function PTF(q,a,e,s){return{type:'tf',q:q,ans:a,explain:e,skill:s}}
+var PRACTICE={
+ microObserve:[
+  PMC('微生物的體型十分細小，要用甚麼工具才能觀察到？',['顯微鏡','放大鏡','望遠鏡','指南針'],0,'微生物要用顯微鏡才能觀察到。','microObserve'),
+  PTF('微生物幾乎無處不在，要用顯微鏡才能觀察到。',true,'微生物體型細小，要用顯微鏡觀察。','microObserve')
+ ],
+ microTypes:[
+  PMC('哪一類微生物最細小，必須依靠其他生物才能繁殖？',['病毒','細菌','真菌','藻類'],0,'病毒必須依靠其他生物才能繁殖。','microTypes'),
+  PMC('哪一類微生物由很幼的菌絲組成，包括酵母和霉菌？',['真菌','病毒','細菌','藻類'],0,'真菌由菌絲組成，包括酵母和霉菌。','microTypes')
+ ],
+ microRoles:[
+  PMC('真菌和細菌在大自然中主要扮演甚麼角色？',['分解者','生產者','消費者','太陽能板'],0,'真菌和細菌是分解者。','microRoles'),
+  PMC('製作麵包時加入酵母有甚麼作用？',['使麵糰發酵膨脹','令麵包變壞','殺死細菌','令麵包變硬'],0,'酵母使麵糰發酵膨脹。','microRoles')
+ ],
+ microHealth:[
+  PMC('抗生素主要用來治療甚麼？',['細菌感染','病毒感染','所有疾病','近視'],0,'抗生素主要治療細菌感染。','microHealth'),
+  PTF('我們可以自行服用抗生素。',false,'抗生素必須依醫生指示服用，不可自行使用。','microHealth')
+ ],
+ pollution:[
+  PMC('以下哪一項是空氣污染的主要來源？',['汽車和工廠排放','植樹','下雨','曬太陽'],0,'汽車和工廠排放是空氣污染的主要來源。','pollution'),
+  PMC('以下哪一項是噪音污染的來源？',['建築工程和交通','圖書館看書','公園散步','澆花'],0,'建築工程和交通會產生噪音。','pollution')
+ ],
+ monitoring:[
+  PMC('智慧燈柱利用甚麼監測空氣污染？',['感應器','溫度計','望遠鏡','放大鏡'],0,'智慧燈柱利用感應器監測空氣污染。','monitoring'),
+  PMC('斑馬魚水質監測系統用來監測甚麼污染？',['水污染','噪音污染','光污染','空氣污染'],0,'斑馬魚系統用來監測水污染。','monitoring')
+ ],
+ sustainability:[
+  PMC('甚麼是可持續發展？',['在滿足現在需要的同時，不損害下一代的需要','只顧經濟增長','大量消耗資源','停止所有發展'],0,'可持續發展要顧及下一代的需要。','sustainability'),
+  PMC('過度砍伐森林會造成甚麼影響？',['水土流失和生物多樣性下降','空氣更清新','降雨增加','泥土更穩固'],0,'過度砍伐會令水土流失和生物多樣性下降。','sustainability')
+ ],
+ ecology:[
+  PMC('以下哪一項有助保護自然環境？',['濕地保育和植樹','過度捕魚','亂扔垃圾','焚燒森林'],0,'濕地保育和植樹有助保護環境。','ecology'),
+  PTF('生物多樣性下降可能導致物種滅絕和糧食短缺。',true,'生物多樣性下降會影響生態平衡。','ecology')
+ ],
+ sciTech:[
+  PMC('甚麼是科學？',['研究自然規律的知識體系','製造產品的技術','一種娛樂','一種語言'],0,'科學研究自然規律。','sciTech'),
+  PMC('甚麼是科技？',['應用科學知識來解決問題的技術','自然現象','一種運動','一種藝術'],0,'科技應用科學知識解決問題。','sciTech')
+ ],
+ techPush:[
+  PMC('疫苗科技的發展推動了甚麼科學研究？',['免疫學和病毒學','天文學','地質學','海洋學'],0,'疫苗科技推動免疫學和病毒學研究。','techPush'),
+  PTF('科學發現能促進科技發展，科技發展亦能推動科學進步。',true,'科學與科技互相推動。','techPush')
+ ],
+ aiDataIot:[
+  PMC('甚麼是人工智能？',['模擬人類智慧的電腦系統','一種天然植物','一種交通工具','一種樂器'],0,'人工智能是模擬人類智慧的電腦系統。','aiDataIot'),
+  PMC('以下哪一項是物聯網的應用？',['智能家居','傳統風扇','紙本書','木椅'],0,'智能家居是物聯網的應用。','aiDataIot')
+ ],
+ techImpact:[
+  PMC('以下哪一項是創新科技帶來的好處？',['提升效率和改善生活','增加所有污染','令所有工作消失','減少醫療選擇'],0,'創新科技可提升效率和改善生活。','techImpact'),
+  PTF('我們應把所有個人資料公開給所有網站。',false,'不應隨便公開個人資料，要保護私隱。','techImpact')
+ ]
+};
+
 var PAPER_KEYS=['S'];
 var PAPERS={};
 PAPERS.S={
@@ -549,7 +645,7 @@ note:'以上是根據第一段考題型所作的預測，並非學校官方試�
 
 
 // STATE
-var S={mode:'single',cur:null,rq:[],ri:0,pts:[0,0],turn:0,stars:{},sound:true,names:['爸爸','孩子']};
+var S={mode:'single',cur:null,rq:[],ri:0,pts:[0,0],turn:0,stars:{},sound:true,names:['爸爸','孩子'],log:[[],[]],report:null,pr:null,reviewFromReport:false};
 var LS_KEY='p5_science_v1';
 function loadProgress(){try{var d=localStorage.getItem(LS_KEY);if(d)S.stars=JSON.parse(d)}catch(e){}}
 function saveProgress(){try{localStorage.setItem(LS_KEY,JSON.stringify(S.stars))}catch(e){}}
@@ -572,6 +668,7 @@ function showScreen(id){document.querySelectorAll('.screen').forEach(function(s)
 
 function goHome(){
   S.cur=null;S.rq=[];S.ri=0;S.pts=[0,0];S.turn=0;E=null;
+  S.log=[[],[]];S.report=null;S.pr=null;S.reviewFromReport=false;
   document.getElementById('tbTitle').textContent='小五科學科 · 第二段考';
   showScreen('home');renderHome();updateScoreline()}
 
@@ -637,7 +734,7 @@ function enterUnit(k){
     // Build quiz from random questions across all units
     var pool=[];
     UNIT_KEYS.forEach(function(uk){
-      DATA[uk].questions.forEach(function(q){pool.push(q)});
+      DATA[uk].questions.forEach(function(q){q._src=uk;pool.push(q)});
     });
     shuffle(pool);
     DATA.quiz.questions=pool.slice(0,20);
@@ -647,8 +744,24 @@ function enterUnit(k){
 
 // REVIEW
 var revIdx=0;
+function setReviewNext(fromReport){
+  var b=document.getElementById('reviewNextBtn');if(!b)return;
+  if(fromReport){b.textContent='返回學習報告';b.onclick=returnToResult;}
+  else{b.textContent='開始答題！';b.onclick=startRounds;}
+}
 function showReview(){
-  revIdx=0;showScreen('review');renderFlash();
+  S.reviewFromReport=false;revIdx=0;
+  setReviewNext(false);showScreen('review');renderFlash();
+}
+function showReviewCard(idx){
+  var u=DATA[S.cur];if(!u||!u.review||!u.review[idx])return;
+  S.reviewFromReport=true;revIdx=idx;
+  setReviewNext(true);showScreen('review');renderFlash();
+}
+function returnToResult(){
+  S.reviewFromReport=false;
+  setReviewNext(false);
+  showScreen('result');
 }
 function renderFlash(){
   var u=DATA[S.cur];var r=u.review;
@@ -666,7 +779,7 @@ function revNav(d){
 function startRounds(){
   var u=DATA[S.cur];
   S.rq=u.questions.slice();shuffle(S.rq);S.rq.forEach(shuffleChoice);
-  S.ri=0;S.pts=[0,0];S.turn=0;
+  S.ri=0;S.pts=[0,0];S.turn=0;S.log=[[],[]];S.report=null;S.pr=null;
   showScreen('quiz');renderQ();
 }
 
@@ -706,6 +819,11 @@ function renderQ(){
   sc.innerHTML=h;
 }
 
+function logQuestion(q,chosen,correct){
+  var ans=Object.prototype.toString.call(q.ans)==='[object Array]'?q.ans.slice():q.ans;
+  var ch=Object.prototype.toString.call(chosen)==='[object Array]'?chosen.slice():chosen;
+  S.log[S.turn].push({q:q.q,type:q.type,skill:q.skill||'',explain:q.explain||'',passage:q.passage||'',src:q._src||'',opts:(q.opts||[]).slice(),ans:ans,chosen:ch,correct:correct});
+}
 function ansMC(el,idx,ans){
   if(el.classList.contains('correct')||el.classList.contains('wrong'))return;
   document.querySelectorAll('.opt').forEach(function(o){o.disabled=true});
@@ -714,6 +832,7 @@ function ansMC(el,idx,ans){
     el.classList.add('wrong');sndWrong();
     document.querySelectorAll('.opt')[ans].classList.add('correct');
   }
+  logQuestion(S.rq[S.ri],idx,correct);
   showFB(correct,S.rq[S.ri].explain);
 }
 
@@ -725,6 +844,7 @@ function ansTF(el,val,ans){
     el.classList.add('wrong');sndWrong();
     document.querySelectorAll('.opt').forEach(function(o){if((o.dataset.v==='true')===(ans===true))o.classList.add('correct')});
   }
+  logQuestion(S.rq[S.ri],val,correct);
   showFB(correct,S.rq[S.ri].explain);
 }
 
@@ -747,6 +867,7 @@ function ansMulti(){
   });
   var sub=document.getElementById('multiSubmit');if(sub)sub.style.display='none';
   if(correct){S.pts[S.turn]++;sndCorrect();}else{sndWrong();}
+  logQuestion(q,S.multiSel,correct);
   showFB(correct,(correct?'':'正確答案：'+q.ans.map(function(i){return q.opts[i]}).join('、')+'。')+(q.explain||''));
 }
 
@@ -771,7 +892,97 @@ function updateScoreline(){
   }else{sl.innerHTML=''}
 }
 
-// RESULT
+// RESULT + SUMMARY ENHANCEMENT
+function analyserIndex(){return S.mode==='two'?1:0}
+function currentLog(){return S.log[analyserIndex()]||[]}
+function skillName(id){return (SKILLS[id]&&SKILLS[id].name)||'其他能力'}
+function uniqueSkillIds(entries){
+  var ids=[];entries.forEach(function(e){if(e.skill&&ids.indexOf(e.skill)<0)ids.push(e.skill)});return ids;
+}
+function statsForSkills(ids,entries){
+  var out=[];
+  ids.forEach(function(id){
+    var qs=entries.filter(function(e){return e.skill===id});
+    if(!qs.length)return;
+    var ok=qs.filter(function(e){return e.correct}).length;
+    out.push({id:id,name:skillName(id),ok:ok,total:qs.length,pct:Math.round(ok/qs.length*100)});
+  });
+  return out;
+}
+function answerText(e){
+  if(e.type==='mc'){return (e.chosen!==undefined&&e.chosen!==null&&e.opts[e.chosen]!=null)?('ABCD'.charAt(e.chosen)+'. '+e.opts[e.chosen]):'未作答'}
+  if(e.type==='tf'){return e.chosen===true?'對':e.chosen===false?'錯':'未作答'}
+  if(e.type==='multi'){return (e.chosen&&e.chosen.length)?e.chosen.map(function(i){return e.opts[i]}).join('、'):'未作答'}
+  return '未作答';
+}
+function correctText(e){
+  if(e.type==='tf')return e.ans?'對':'錯';
+  if(e.type==='multi')return e.ans.map(function(i){return e.opts[i]}).join('、');
+  return e.opts[e.ans]!=null?('ABCD'.charAt(e.ans)+'. '+e.opts[e.ans]):'';
+}
+function wrongItemHTML(e,showSrc){
+  var h='<div class="wrong-item"><b>'+esc(e.q)+'</b>';
+  if(showSrc&&e.src&&DATA[e.src])h+='<span class="tag" style="margin-left:6px">'+esc(DATA[e.src].title)+'</span>';
+  h+='<br>你的答案：'+esc(answerText(e));
+  h+='<br>正確答案：'+esc(correctText(e));
+  if(e.explain)h+='<br>'+esc(e.explain);
+  if(e.passage)h+='<details class="review-tip"><summary>查看文章</summary><div>'+esc(e.passage)+'</div></details>';
+  return h+'</div>';
+}
+function buildReportData(){
+  var entries=currentLog();
+  var u=DATA[S.cur]||{};
+  var isQuiz=S.cur==='quiz';
+  var ids=isQuiz?uniqueSkillIds(entries):(u.skills?u.skills.map(function(s){return s.id}):uniqueSkillIds(entries));
+  var stats=statsForSkills(ids,entries);
+  var weak=stats.filter(function(s){return s.ok<s.total});
+  var wrongs=entries.filter(function(e){return !e.correct});
+  S.report={unitKey:S.cur,isQuiz:isQuiz,stats:stats,weak:weak,wrongs:wrongs};
+  return S.report;
+}
+function firstWeakReview(){
+  var u=DATA[S.cur];if(!u||!S.report)return null;
+  for(var i=0;i<S.report.weak.length;i++){
+    var idx=u.skillReview&&u.skillReview[S.report.weak[i].id];
+    if(idx!==undefined&&u.review&&u.review[idx])return idx;
+  }
+  return null;
+}
+function reportHTML(){
+  if(!S.report)buildReportData();
+  var rep=S.report,u=DATA[S.cur]||{};
+  var h='<div class="report"><h3>📊 學習報告'+(S.mode==='two'?'（'+esc(S.names[analyserIndex()])+'）':'')+'</h3>';
+  if(u.review&&u.review.length)h+='<div class="rep-sub">本課重點：'+u.review.map(function(r){return esc(r.t)}).join('、')+'</div>';
+  h+='<h3>能力表現</h3>';
+  rep.stats.forEach(function(s){
+    var pill=s.ok===s.total?'<span class="skill-pill">'+s.ok+' / '+s.total+'　已掌握</span>':'<span class="skill-pill weak">'+s.ok+' / '+s.total+'　要加強</span>';
+    h+='<div class="skill-row"><span class="skill-name">'+esc(s.name)+'</span>'+pill+'</div>';
+  });
+  if(rep.weak.length){
+    h+='<div class="weak-chips">'+rep.weak.map(function(s){return '<span class="weak-chip">'+esc(s.name)+'</span>'}).join('')+'</div>';
+    h+='<div class="advice"><b>怎樣改善？</b><ul>';
+    rep.weak.forEach(function(s){
+      h+='<li><b>'+esc(s.name)+'：</b>'+esc((SKILLS[s.id]&&SKILLS[s.id].tip)||'多練習同類題目，並重看解說。')+'</li>';
+    });
+    h+='</ul></div>';
+    var seen={};
+    rep.weak.forEach(function(s){
+      var idx=u.skillReview&&u.skillReview[s.id];
+      if(idx!==undefined&&u.review&&u.review[idx]&&!seen[idx]){
+        seen[idx]=1;
+        h+='<details class="review-tip"><summary>📖 重看溫習卡：'+esc(u.review[idx].t)+'</summary><div>'+esc(u.review[idx].d)+'</div></details>';
+      }
+    });
+  }else{
+    h+='<div class="advice"><b>太棒了！</b>你已掌握今次所有能力，繼續保持！</div>';
+  }
+  if(rep.wrongs.length){
+    h+='<h3>錯題回顧</h3>';
+    rep.wrongs.slice(0,8).forEach(function(e){h+=wrongItemHTML(e,rep.isQuiz)});
+    if(rep.wrongs.length>8)h+='<div class="rep-sub">還有 '+(rep.wrongs.length-8)+' 題錯題，已包括在加強練習中。</div>';
+  }
+  return h+'</div>';
+}
 function showResult(){
   showScreen('result');sndWin();confetti();
   var u=DATA[S.cur];var total=S.rq.length;
@@ -788,6 +999,7 @@ function showResult(){
   }
   saveProgress();
 
+  buildReportData();
   var starH='';for(var i=0;i<3;i++)starH+='<span class="'+(i<stars?'got':'no')+'">★</span>';
   var msg=stars===3?'太棒了！完美表現！🎉':stars===2?'做得很好！繼續努力！👏':stars===1?'不錯！再試一次可以更好！💪':'別灰心，多練習就會進步！💪';
 
@@ -796,11 +1008,150 @@ function showResult(){
   h+='<div class="rstars">'+starH+'</div>';
   h+='<div class="rmsg">'+msg+'</div>';
   h+='<div class="rsub">正確率：'+pct+'%'+(S.mode==='two'?'<br>'+S.names[0]+': '+S.pts[0]+' 分 | '+S.names[1]+': '+S.pts[1]+' 分':'')+'</div>';
+  h+=reportHTML();
   h+='<div class="rbtns">';
+  if(S.report && S.report.weak.length)h+='<button class="btn btn-gold" onclick="startTargetPractice()">🎯 立即加強練習</button>';
+  var rv=firstWeakReview();
+  if(rv!==null)h+='<button class="btn btn-ghost" onclick="showReviewCard('+rv+')">📖 重看溫習卡</button>';
   h+='<button class="btn btn-primary" onclick="goHome()">返回主頁</button>';
   h+='<button class="btn btn-ghost" onclick="enterUnit(\''+S.cur+'\')">再挑戰一次</button>';
   h+='</div>';
   document.getElementById('resultBox').innerHTML=h;
+}
+
+// TARGETED PRACTICE
+function cloneQuestion(q){
+  var c={};for(var k in q)c[k]=q[k];
+  if(q.opts)c.opts=q.opts.slice();
+  if(Object.prototype.toString.call(q.ans)==='[object Array]')c.ans=q.ans.slice();
+  return c;
+}
+function practiceSet(){
+  var rep=S.report;if(!rep)return [];
+  var qs=[],seen={};
+  function add(q,skill){if(!q||seen[q.q])return;seen[q.q]=1;var c=cloneQuestion(q);c.skill=skill||c.skill||'';qs.push(c);}
+  rep.wrongs.forEach(function(e){
+    add({type:e.type,q:e.q,opts:(e.opts||[]).slice(),ans:(Object.prototype.toString.call(e.ans)==='[object Array]')?e.ans.slice():e.ans,explain:e.explain||'',passage:e.passage||'',skill:e.skill||'',_src:e.src||''},e.skill);
+  });
+  var weak=rep.weak.map(function(s){return s.id});
+  var round=0,guard=0;
+  while(qs.length<8&&guard++<100){
+    var added=false;
+    weak.forEach(function(id){
+      var bank=PRACTICE[id]||[];
+      if(round<bank.length){add(bank[round],id);added=true;}
+    });
+    if(!added)break;
+    round++;
+  }
+  if(qs.length<3){
+    var pool=[];
+    UNIT_KEYS.forEach(function(k){DATA[k].questions.forEach(function(q){if(weak.indexOf(q.skill)>=0)pool.push(q)})});
+    shuffle(pool);
+    pool.forEach(function(q){if(qs.length<6)add(q,q.skill)});
+  }
+  return qs.slice(0,8);
+}
+function startTargetPractice(){
+  if(!S.report)return;
+  var qs=practiceSet();if(!qs.length)return;
+  qs.forEach(shuffleChoice);
+  S.pr={qs:qs,idx:0,log:[],answered:false,weak:S.report.weak.map(function(s){return s.id}),before:S.report.stats};
+  showScreen('practice');renderPracticeQ();
+}
+function prLog(q,chosen,correct){
+  S.pr.log.push({q:q.q,type:q.type,skill:q.skill||'',opts:(q.opts||[]).slice(),ans:q.ans,chosen:chosen,correct:correct,explain:q.explain||'',passage:q.passage||''});
+}
+function renderPracticeQ(){
+  if(S.pr.idx>=S.pr.qs.length){showPracticeResult();return}
+  var q=S.pr.qs[S.pr.idx],sp=document.getElementById('screen-practice');
+  S.pr.answered=false;
+  var h='<div class="exam-progress"><span>加強練習 '+(S.pr.idx+1)+' / '+S.pr.qs.length+'</span><span class="ep-marks">'+esc(skillName(q.skill))+'</span></div>';
+  h+='<div class="card">';
+  if(q.passage)h+='<details class="passage" open><summary>閱讀文章（可收起）</summary><div class="p-body">'+esc(q.passage)+'</div></details>';
+  h+='<div class="qtext">'+esc(q.q)+'</div>';
+  if(q.type==='mc'){
+    var letters='ABCD';
+    q.opts.forEach(function(o,i){h+='<button class="opt" onclick="prAnsMC(this,'+i+')"><span class="ltag">'+letters.charAt(i)+'</span><span>'+esc(o)+'</span></button>';});
+  }else if(q.type==='tf'){
+    h+='<button class="opt" data-v="true" onclick="prAnsTF(this,true)"><span class="ltag">✓</span><span>對</span></button>';
+    h+='<button class="opt" data-v="false" onclick="prAnsTF(this,false)"><span class="ltag">✗</span><span>錯</span></button>';
+  }else if(q.type==='multi'){
+    S.pr.sel=[];
+    q.opts.forEach(function(o,i){h+='<button class="chk" data-i="'+i+'" onclick="prMultiToggle(this,'+i+')"><span class="box"></span><span>'+esc(o)+'</span></button>';});
+    h+='<div class="next-row" id="prMultiSubmit"><button class="btn btn-primary" onclick="prAnsMulti()">提交答案</button></div>';
+  }
+  h+='<div class="fb" id="prFb"></div>';
+  h+='<div class="next-row" id="prNextRow" style="display:none"><button class="btn btn-primary" onclick="prNext()">'+(S.pr.idx+1>=S.pr.qs.length?'完成 →':'下一題 →')+'</button></div>';
+  h+='</div>';
+  sp.innerHTML=h;
+}
+function prFeedback(ok,txt){
+  var fb=document.getElementById('prFb');
+  fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML='<div class="fb-title">'+(ok?'✓ 答對了！':'✗ 答錯了')+'</div>'+txt;
+  document.getElementById('prNextRow').style.display='';
+}
+function prAnsMC(el,idx){
+  if(S.pr.answered)return;S.pr.answered=true;
+  var q=S.pr.qs[S.pr.idx],opts=document.querySelectorAll('#screen-practice .opt');
+  opts.forEach(function(o){o.disabled=true});
+  var ok=idx===q.ans;
+  if(ok){el.classList.add('correct');sndCorrect();}else{el.classList.add('wrong');sndWrong();if(opts[q.ans])opts[q.ans].classList.add('correct');}
+  prLog(q,idx,ok);
+  prFeedback(ok,(ok?'':('正確答案：'+'ABCD'.charAt(q.ans)+'. '+esc(q.opts[q.ans])+'<br>'))+esc(q.explain||''));
+}
+function prAnsTF(el,val){
+  if(S.pr.answered)return;S.pr.answered=true;
+  var q=S.pr.qs[S.pr.idx],opts=document.querySelectorAll('#screen-practice .opt');
+  opts.forEach(function(o){o.disabled=true});
+  var ok=val===q.ans;
+  if(ok){el.classList.add('correct');sndCorrect();}else{el.classList.add('wrong');sndWrong();opts.forEach(function(o){if((o.dataset.v==='true')===(q.ans===true))o.classList.add('correct')});}
+  prLog(q,val,ok);
+  prFeedback(ok,(ok?'':('正確答案：'+(q.ans?'對':'錯')+'<br>'))+esc(q.explain||''));
+}
+function prMultiToggle(el,i){
+  if(S.pr.answered)return;
+  var pos=S.pr.sel.indexOf(i);
+  if(pos>=0)S.pr.sel.splice(pos,1);else S.pr.sel.push(i);
+  el.classList.toggle('sel');
+  el.querySelector('.box').textContent=el.classList.contains('sel')?'✓':'';
+}
+function prAnsMulti(){
+  if(S.pr.answered)return;S.pr.answered=true;
+  var q=S.pr.qs[S.pr.idx],sel=S.pr.sel.slice().sort(),ans=q.ans.slice().sort();
+  var ok=sel.length===ans.length&&sel.every(function(v,i){return v===ans[i]});
+  document.querySelectorAll('#screen-practice .chk').forEach(function(el){
+    el.disabled=true;var i=parseInt(el.dataset.i,10);
+    if(q.ans.indexOf(i)>=0)el.classList.add('ok');else if(el.classList.contains('sel'))el.classList.add('no');
+  });
+  var sub=document.getElementById('prMultiSubmit');if(sub)sub.style.display='none';
+  if(ok)sndCorrect();else sndWrong();
+  prLog(q,S.pr.sel,ok);
+  prFeedback(ok,(ok?'':('正確答案：'+q.ans.map(function(i){return q.opts[i]}).join('、')+'<br>'))+esc(q.explain||''));
+}
+function prNext(){S.pr.idx++;renderPracticeQ();}
+function showPracticeResult(){
+  var entries=S.pr.log;
+  var ids=S.pr.weak.length?S.pr.weak:uniqueSkillIds(entries);
+  var after=statsForSkills(ids,entries);
+  var before={};S.pr.before.forEach(function(s){before[s.id]=s});
+  var ok=entries.filter(function(e){return e.correct}).length;
+  var h='<div class="round-banner">加強練習完成！</div><div class="card result-hero practice-done">';
+  h+='<h2>💪 練習完成！</h2>';
+  h+='<div class="bigscore">'+ok+' / '+entries.length+'</div>';
+  h+='<div class="report" style="margin-top:10px"><h3>能力對比</h3>';
+  after.forEach(function(s){
+    var b=before[s.id];
+    h+='<div class="skill-row"><span class="skill-name">'+esc(s.name)+'</span><span class="skill-pill'+(s.ok===s.total?'':' weak')+'">'+(b?('單元 '+b.ok+'/'+b.total+' → '):'')+'練習 '+s.ok+'/'+s.total+'</span></div>';
+  });
+  h+='</div>';
+  h+='<div class="advice">'+(after.length&&after.every(function(s){return s.ok===s.total})?'你已掌握這些能力，太棒了！':'再練習一次，弱點就會越來越少！')+'</div>';
+  h+='<div class="rbtns"><button class="btn btn-gold" onclick="startTargetPractice()">再練一次</button>';
+  h+='<button class="btn btn-primary" onclick="showScreen(\'result\')">返回學習報告</button>';
+  h+='<button class="btn btn-ghost" onclick="goHome()">返回主頁</button></div></div>';
+  document.getElementById('screen-practice').innerHTML=h;
+  sndWin();confetti();
 }
 
 // STARS TABLE

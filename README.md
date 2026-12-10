@@ -11,6 +11,21 @@ play, no frameworks and no CDN.
 - **第7課 科技創造未來** — 科學與科技、人工智能、大數據、物聯網、創新科技的影響
 - **第二段考預測模擬卷** — 按第一段考 9 節題型推理的 80 分模擬卷（非學校官方試卷）
 
+## Summary Enhancement
+
+Every lesson and the 隨機小測 finish with a **學習報告**:
+
+- skill-by-skill performance (e.g. 微生物分類, 污染類型與來源, 人工智能);
+- weak skills with a matching 溫習卡 and a short improvement tip;
+- a review of the questions she got wrong (her answer, correct answer and
+  explanation);
+- a **「立即加強練習」** button that replays the missed questions and then serves
+  related questions from a built-in practice bank, with a before/after
+  comparison by skill.
+
+Reports are shown after the lesson only; stars are saved between sessions.
+The predicted paper keeps its existing per-section scores and 錯題再練.
+
 ## Modes
 
 - **單人模式** — 自己挑戰，收集星星。
@@ -29,7 +44,9 @@ Venn, table); children never need to type Chinese.
    <https://kennethgame2021-hub.github.io/p5-science-game/>
 2. Enter the family password (ask a parent).
 3. Pick a unit or the predicted paper. Read the review cards, then answer.
-4. Stars are saved in the browser with `localStorage`.
+4. After a unit, read the 學習報告, then press 「立即加強練習」 to practise the
+   weak skills straight away.
+5. Stars are saved in the browser with `localStorage`.
 
 ## Exam inference
 
