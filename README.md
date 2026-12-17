@@ -67,6 +67,24 @@ The first Science exam is 80 marks, 25 minutes, with 9 fixed sections:
 The predicted paper mirrors the same 9-section/80-mark pattern for lessons 5–7
 and is clearly labelled as an inference, not an official school paper.
 
+## 溫習資源（題庫與模擬卷）
+
+Printable materials generated from the uploaded workbook pages, mock papers and
+the 2026-27 first-exam paper (no student names or scores included):
+
+- [P.5科學科_題庫.md](題庫/P.5科學科_題庫.md) — 320 questions with answers,
+  difficulty, topic and source ([CSV](題庫/P.5科學科_題庫.csv) /
+  [JSON](題庫/P.5科學科_題庫.json)), covering workbook lessons 5–7, unit
+  revision 3・4, mock papers 1–2, the first-exam paper and 37 extra questions.
+- [第二段考預測分析.md](題庫/第二段考預測分析.md) — first-exam format breakdown
+  and second-exam prediction for lessons 5–7.
+- [P.5科學科_第二段考_模擬試卷.pdf](模擬試卷/P.5科學科_第二段考_模擬試卷.pdf) —
+  5-page, 80-mark, 25-minute mock paper matching the first-exam 9-section
+  format ([Markdown](模擬試卷/P.5科學科_第二段考_模擬試卷.md)).
+- [P.5科學科_第二段考_模擬試卷_答案.pdf](模擬試卷/P.5科學科_第二段考_模擬試卷_答案.pdf)
+  — answer key, marking notes and common mistakes
+  ([Markdown](模擬試卷/P.5科學科_第二段考_模擬試卷_答案.md)).
+
 ## Extending for later lessons
 
 The content is data-driven so later lessons can be added without redesigning the
